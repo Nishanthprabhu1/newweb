@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b0709">
+<title>Choco·AI | The Atelier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0709;--wine:#2a0f1a;--gold:#d8b576;--gold2:#a8803f;--champ:#f1e4c8;--serif:'Cormorant Garamond',Georgia,serif;--sans:'Jost',system-ui,sans-serif;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--champ);font:400 16px/1.5 var(--sans);-webkit-tap-highlight-color:transparent}
+button{font-family:inherit}:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+/* ---------- The Atelier ---------- */
+#catalogStage{position:fixed;inset:0;z-index:2000;overflow:hidden}
+#catalogSheet{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 0,var(--wine),var(--bg) 75%)}
+.cu{position:absolute;top:0;bottom:0;width:50.5%;z-index:50;pointer-events:none;background:linear-gradient(90deg,#14060c,#3a1424 40%,#14060c);transition:transform 1.5s cubic-bezier(.7,0,.2,1)}
+.cu:after{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--gold)}
+.cu.l{left:0;transform:translateX(0)}.cu.l:after{right:0}
+.cu.r{right:0;transform:translateX(0)}.cu.r:after{left:0}
+#catalogSheet.open .cu.l{transform:translateX(-102%);transition-delay:.25s}
+#catalogSheet.open .cu.r{transform:translateX(102%);transition-delay:.25s}
+#dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#wall{position:absolute;inset:0;z-index:2;touch-action:none;cursor:grab;overflow:hidden;display:flex;justify-content:center;gap:10px;padding:0 12px;transition:opacity .28s,filter .28s;user-select:none;-webkit-user-select:none}
+#wall:active{cursor:grabbing}
+#wall.swap{opacity:0;filter:blur(8px)}
+.col{flex:none;overflow:visible}
+.strip{will-change:transform}
+.tile{position:relative;display:block;width:100%;margin:0 0 10px;padding:0;border:1px solid #d8b57640;background:#1d0e15;overflow:hidden;cursor:pointer;opacity:0;animation:rise .9s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d,0ms)}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.tile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s cubic-bezier(.2,.8,.2,1),filter .6s;pointer-events:none}
+.tile:hover img{transform:scale(1.06)}
+.tile:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,#0b0709e6);pointer-events:none}
+.tile .nm{position:absolute;left:12px;right:12px;bottom:10px;z-index:2;font:italic 500 clamp(16px,4.4vw,21px)/1.15 var(--serif);color:var(--champ);text-align:left;text-transform:capitalize;text-shadow:0 1px 8px #000}
+.msg{align-self:center;text-align:center;padding:0 24px;font:italic 500 30px/1.2 var(--serif)}
+.msg small{display:block;margin-top:8px;font:400 15px var(--sans);font-style:normal;color:var(--gold)}
+
+.top{position:absolute;top:0;left:0;right:0;z-index:20;padding:calc(10px + var(--st)) 14px 18px;background:linear-gradient(#0b0709f2 55%,transparent);pointer-events:none}
+.top>*{pointer-events:auto}
+.row{display:flex;align-items:center;gap:8px;max-width:1100px;margin:0 auto}
+.logo{font:italic 500 30px/1 var(--serif);color:var(--gold)}
+.sp{flex:1}
+.ic{width:44px;height:44px;border-radius:50%;border:1px solid #d8b57655;background:transparent;color:var(--champ);display:grid;place-items:center;cursor:pointer;transition:background .3s}
+.ic:hover{background:#d8b5762a}
+.ic svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.5}
+#sInp{width:0;min-height:44px;padding:0;border:0;border-bottom:1px solid var(--gold);background:transparent;color:var(--champ);font:400 16px var(--sans);outline:0;transition:width .5s cubic-bezier(.2,.8,.2,1),padding .5s}
+#sInp.show{width:min(46vw,230px);padding:0 6px}
+input::placeholder{color:#f1e4c888}
+#boxBtn{display:none;min-height:40px;padding:0 16px;border-radius:999px;border:0;background:linear-gradient(#e6c98e,#c49a52);color:#1a0f0a;font:500 14px var(--sans);cursor:pointer}
+#boxBtn.show{display:block}
+.tabs{position:relative;display:flex;gap:26px;overflow-x:auto;scrollbar-width:none;max-width:1100px;margin:6px auto 0;padding:0 2px 10px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:6px 0;border:0;background:none;color:#f1e4c8aa;font:italic 500 20px var(--serif);cursor:pointer;transition:color .4s}
+.tab.active{color:var(--gold)}
+#ind{position:absolute;left:0;bottom:4px;height:1px;background:var(--gold);width:0;transition:transform .55s cubic-bezier(.7,0,.2,1),width .55s cubic-bezier(.7,0,.2,1)}
+
+/* ---------- Detail Modal ---------- */
+#detail{position:fixed;inset:0;z-index:3000;display:none;align-items:center;justify-content:center;padding:calc(20px + var(--st)) 20px calc(20px + var(--sb));background:#0a0608f2;backdrop-filter:blur(10px);opacity:0;transition:opacity .6s}
+#detail.show{opacity:1}
+.dw{width:100%;max-width:900px;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:26px;padding:8px 0;scrollbar-width:none}
+.dw::-webkit-scrollbar{display:none}
+#frame{position:relative;flex:none;width:min(66vw,300px);aspect-ratio:4/5;visibility:hidden;margin-top:6px}
+#frame:before{content:"";position:absolute;inset:-10px;border:1px solid var(--gold);pointer-events:none}
+#frame img{width:100%;height:100%;object-fit:cover;display:block;background:#1d0e15 center/cover}
+.dt{text-align:center;display:flex;flex-direction:column;align-items:center}
+.dt>*{opacity:0;transform:translateY(16px);transition:opacity .7s,transform .8s cubic-bezier(.2,.8,.2,1)}
+#detail.in .dt>*{opacity:1;transform:none}
+#detail.in .dt>:nth-child(2){transition-delay:.1s}#detail.in .dt>:nth-child(3){transition-delay:.2s}#detail.in .dt>:nth-child(4){transition-delay:.3s}#detail.in .dt>:nth-child(5){transition-delay:.42s}
+#dName{margin:0;font:500 clamp(36px,9vw,56px)/1.04 var(--serif);text-transform:capitalize;max-width:560px}
+.rule{width:0;height:1px;background:var(--gold);margin:16px 0 14px;transition:width 1s cubic-bezier(.7,0,.2,1) .35s!important;opacity:1!important;transform:none!important}
+#detail.in .rule{width:70px}
+#dCat{margin:0;font:italic 500 21px var(--serif);color:var(--gold)}
+.dt p.t{margin:14px 0 0;max-width:340px;color:#f1e4c8cc;font-size:15px;line-height:1.65}
+.da{display:flex;flex-direction:column;gap:10px;margin-top:22px;width:min(86vw,320px)}
+.gb{display:grid;place-items:center;min-height:50px;border-radius:999px;border:1px solid var(--gold);background:transparent;color:var(--champ);font:500 15px var(--sans);letter-spacing:.05em;cursor:pointer;text-decoration:none;transition:background .3s,color .3s}
+.gb.o{border:0;background:linear-gradient(#e6c98e,#c49a52);color:#1a0f0a}
+.gb.on{background:var(--gold);color:var(--bg)}
+.gb:active{transform:scale(.97)}
+.dx{position:absolute;top:calc(12px + var(--st));right:14px;z-index:5;width:46px;height:46px;border-radius:50%;border:1px solid #d8b57688;background:#0b070966;color:var(--champ);font-size:16px;cursor:pointer}
+.fly{position:fixed;z-index:3100;background:#1d0e15 center/cover no-repeat;pointer-events:none;box-shadow:0 30px 80px #000c}
+@media(min-width:820px){.dw{flex-direction:row;gap:70px;justify-content:center}#frame{width:min(34vw,400px)}.dt{align-items:flex-start;text-align:left}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition-duration:.01s!important}.tile{opacity:1}}
+</style>
+</head>
+<body>
+
+<div id="catalogStage">
+  <div id="catalogSheet">
+    <canvas id="dust"></canvas>
+    <div id="wall"></div>
+    <header class="top">
+      <div class="row">
+        <div class="logo">Choco·AI</div><div class="sp"></div>
+        <input type="search" id="sInp" placeholder="Search" autocomplete="off" aria-label="Search chocolates">
+        <button class="ic" id="sBtn" aria-label="Search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4"/></svg></button>
+        <button id="boxBtn">Send box</button>
+      </div>
+      <nav class="tabs" id="tabs" aria-label="Collections"><span id="ind"></span></nav>
+    </header>
+    <div class="cu l"></div><div class="cu r"></div>
+  </div>
+</div>
+
+<div id="detail" aria-hidden="true">
+  <button class="dx" id="dClose" aria-label="Close">✕</button>
+  <div class="dw" role="dialog" aria-modal="true" aria-labelledby="dName">
+    <div id="frame"><img id="dImg" alt=""></div>
+    <div class="dt">
+      <h2 id="dName"></h2><div class="rule"></div><p id="dCat"></p>
+      <p class="t">Handcrafted in our kitchen. Order a single piece, or add it to a box with your other favourites.</p>
+      <div class="da">
+        <button class="gb o" id="dOrder">Order on WhatsApp</button>
+        <button class="gb" id="dAdd">Add to my box</button>
+        <a class="gb" id="dCall" href="tel:+917019743880">Call the store</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== CONFIGURATION ===== */
+const API_KEY = "AIzaSyDCT3dem5j0k83at1IUI-Qz03ibFP1shQE"; // restrict this key to your website (HTTP referrers) in Google Cloud Console
+const WHATSAPP_NUMBER = "917019743880";
+const STORE_PHONE = "+917019743880";
+const CATALOG_FOLDERS = {
+  "gift-souvenir": "1FVsUWaW0JHmM6hW5YQwS2g-efzv1OzUH",
+  "classic-homemade": "1D0CC50JLqMFF3K1GqxO1566hfTqILHYJ",
+  "flavoured-gourmet": "1VD_-biePwzVF7VS6_cAWMxwH2-R6Qzhp",
+  "nuts-dry-fruit": "1LGQJyx59AI2RA1KYQZhhy---HAjsZdNt",
+  "premium-luxury": "1-b6zeuiYMLCJI74v4Edq1ScHd5qPBIWG"
+};
+const CATEGORY_LABELS = {
+  "gift-souvenir": "Chocolate Gift & Souvenir Collection",
+  "classic-homemade": "Classic Homemade Chocolates",
+  "flavoured-gourmet": "Flavoured & Gourmet Chocolates",
+  "nuts-dry-fruit": "Nuts & Dry Fruit Chocolates",
+  "premium-luxury": "Premium & Luxury Chocolates"
+};
+const TAB_NAMES = {
+  "all": "All",
+  "gift-souvenir": "Gifts",
+  "classic-homemade": "Classic",
+  "flavoured-gourmet": "Flavoured",
+  "nuts-dry-fruit": "Nuts",
+  "premium-luxury": "Premium"
+};
+
+let CATALOG_ITEMS = [], LOADED = false;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const reduced = matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+function cleanName(raw) {
+  const base = raw.replace(/\.[^/.]+$/, "").replace(/[-_]+/g, " ").trim();
+  return base.replace(/\s*\d{9,}\s*$/, "").replace(/^\d{9,}\s*/, "").trim() || base;
+}
+
+async function fetchDriveCatalog() {
+  const items = [];
+  await Promise.all(Object.entries(CATALOG_FOLDERS).map(async ([slug, folderId]) => {
+    try {
+      const q = encodeURIComponent(`'${folderId}' in parents and mimeType contains 'image/' and trashed=false`);
+      const data = await (await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&pageSize=30&key=${API_KEY}`)).json();
+      (data.files || []).forEach(f => items.push({
+        id: f.id,
+        name: cleanName(f.name),
+        category: slug,
+        categoryLabel: CATEGORY_LABELS[slug] || slug,
+        thumb: `https://drive.google.com/thumbnail?id=${f.id}&sz=w500`,
+        img: `https://drive.google.com/thumbnail?id=${f.id}&sz=w1000`
+      }));
+    } catch (err) { console.error("Error loading category:", slug, err); }
+  }));
+  CATALOG_ITEMS = items;
+  LOADED = true;
+  return items;
+}
+
+window.addEventListener("load", async () => {
+  const $ = s => document.querySelector(s);
+  const sheet = $("#catalogSheet"), wall = $("#wall"), tabsEl = $("#tabs"), ind = $("#ind"), detail = $("#detail"), boxBtn = $("#boxBtn");
+  const sInp = $("#sInp"), cv = $("#dust"), ctx = cv.getContext("2d");
+  let tab = "all", term = "", current = null, lastTile = null, detailOpen = false;
+  const box = new Map();
+
+  /* ================= THE DRIFTING WALL ================= */
+  const RATIOS = [1.25, 1, 1.45, 1.12, 1.35, 1.05], KS = [1, -.8, .9, -1.15];
+  let strips = [], Hs = [], offs = [], pos = 0, posT = 0, vel = 0, dragging = false, raf = 0, last = 0, parts = [];
+
+  function build() {
+    const q = term.toLowerCase();
+    const list = CATALOG_ITEMS.filter(i => (tab === "all" || i.category === tab) && (!q || i.name.toLowerCase().includes(q) || i.categoryLabel.toLowerCase().includes(q)));
+    strips = []; Hs = []; offs = [];
+    if (!LOADED) { wall.innerHTML = `<div class="msg">Preparing the collection…</div>`; return; }
+    if (!list.length) { wall.innerHTML = `<div class="msg">Nothing found${term ? " for “" + esc(term) + "”" : ""}<small>Try a shorter name, or another collection.</small></div>`; return; }
+    const W = wall.clientWidth || innerWidth, gap = 10, pad = 24;
+    const n = Math.max(1, Math.min(W < 560 ? 2 : W < 900 ? 3 : 4, list.length));
+    const colW = Math.min(340, (W - pad - gap * (n - 1)) / n), minH = innerHeight * 1.35;
+    const lists = Array.from({ length: n }, () => []);
+    list.forEach((it, i) => lists[i % n].push({ it, r: RATIOS[(i * 5 + (i % n) * 2) % RATIOS.length] }));
+    let html = "", d = 0;
+    lists.forEach((l, c) => {
+      let copy = [...l], H = copy.reduce((s, x) => s + colW * x.r + gap, 0), guard = 0;
+      while (H < minH && guard++ < 12) { copy = copy.concat(l); H = copy.reduce((s, x) => s + colW * x.r + gap, 0); }
+      const tile = (x, dup) => `<button class="tile" data-id="${x.it.id}" style="aspect-ratio:1/${x.r};--d:${dup ? 0 : Math.min(d++, 24) * 70}ms"${dup ? ' tabindex="-1" aria-hidden="true"' : ""}><img src="${x.it.thumb}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="nm">${esc(x.it.name)}</span></button>`;
+      html += `<div class="col" style="width:${colW}px"><div class="strip">${copy.map(x => tile(x, false)).join("")}${copy.map(x => tile(x, true)).join("")}</div></div>`;
+      Hs.push(H); offs.push(H * ((c * .37) % 1));
+    });
+    wall.innerHTML = html; strips = [...wall.querySelectorAll(".strip")]; apply();
+  }
+
+  function apply() {
+    strips.forEach((s, i) => {
+      const H = Hs[i], v = (((KS[i % 4] * pos + offs[i]) % H) + H) % H;
+      s.style.transform = `translate3d(0,${-v.toFixed(1)}px,0)`;
+    });
+  }
+
+  /* Gold dust */
+  function sizeCv() {
+    const r = Math.min(2, devicePixelRatio || 1);
+    cv.width = innerWidth * r; cv.height = innerHeight * r;
+    ctx.setTransform(r, 0, 0, r, 0, 0);
+    parts = Array.from({ length: 38 }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1.5 + Math.random() * 5, v: .01 + Math.random() * .035, a: .06 + Math.random() * .22, p: Math.random() * 6 }));
+  }
+
+  function dust(t) {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ctx.fillStyle = "#d8b576";
+    parts.forEach(p => {
+      p.y -= p.v * 16;
+      if (p.y < -10) { p.y = innerHeight + 10; p.x = Math.random() * innerWidth; }
+      ctx.globalAlpha = p.a * (.6 + .4 * Math.sin(t / 900 + p.p));
+      ctx.beginPath();
+      ctx.arc(p.x + Math.sin(t / 2600 + p.p) * 12, p.y, p.r, 0, 6.283);
+      ctx.fill();
+    });
+  }
+
+  function loop(t) {
+    const dt = Math.min(50, t - last); last = t;
+    if (!detailOpen && !dragging) {
+      posT += vel; vel *= .93;
+      if (!reduced && Math.abs(vel) < .05) posT += dt * .016;
+    }
+    pos += (posT - pos) * .12;
+    apply();
+    if (!reduced) dust(t);
+    raf = requestAnimationFrame(loop);
+  }
+
+  let ly = 0, moved = 0;
+  wall.addEventListener("pointerdown", e => { dragging = true; moved = 0; ly = e.clientY; vel = 0; });
+  addEventListener("pointermove", e => { if (!dragging) return; const dy = e.clientY - ly; ly = e.clientY; moved += Math.abs(dy); posT -= dy; vel = -dy * .8; });
+  addEventListener("pointerup", e => { if (!dragging) return; dragging = false; if (moved < 8) { vel = 0; const t = e.target.closest && e.target.closest(".tile"); if (t) openDetail(t); } });
+  addEventListener("pointercancel", () => { dragging = false; });
+  wall.addEventListener("wheel", e => { e.preventDefault(); posT += e.deltaY * .8; }, { passive: false });
+  wall.addEventListener("click", e => { if (e.detail === 0) { const t = e.target.closest(".tile"); if (t) openDetail(t); } });
+
+  /* Tabs & Search */
+  tabsEl.insertAdjacentHTML("afterbegin", Object.keys(TAB_NAMES).map(k => `<button class="tab${k === "all" ? " active" : ""}" data-t="${k}">${TAB_NAMES[k]}</button>`).join(""));
+  function moveInd() {
+    const a = tabsEl.querySelector(".tab.active"); if (!a) return;
+    ind.style.width = a.offsetWidth + "px";
+    ind.style.transform = `translateX(${a.offsetLeft}px)`;
+    a.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  }
+  function swap() {
+    wall.classList.add("swap");
+    setTimeout(() => { posT = pos = 0; vel = 0; build(); wall.classList.remove("swap"); }, 300);
+  }
+  tabsEl.addEventListener("click", e => {
+    const b = e.target.closest(".tab"); if (!b || b.dataset.t === tab) return;
+    tab = b.dataset.t;
+    tabsEl.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x === b));
+    moveInd(); swap();
+  });
+  $("#sBtn").addEventListener("click", () => {
+    const on = sInp.classList.toggle("show");
+    if (on) sInp.focus();
+    else if (term) { sInp.value = ""; term = ""; swap(); }
+  });
+  let sT = 0;
+  sInp.addEventListener("input", e => { clearTimeout(sT); sT = setTimeout(() => { term = e.target.value.trim(); swap(); }, 250); });
+
+  /* ================= CINEMATIC DETAIL ================= */
+  const find = id => CATALOG_ITEMS.find(i => i.id === id);
+  function openDetail(tileEl) {
+    const it = find(tileEl.dataset.id); if (!it || detailOpen) return;
+    current = it; lastTile = tileEl; detailOpen = true;
+    $("#dImg").src = it.img; $("#dImg").style.backgroundImage = `url("${it.thumb}")`; $("#dImg").alt = it.name;
+    $("#dName").textContent = it.name; $("#dCat").textContent = it.categoryLabel; syncBox();
+    detail.style.display = "flex"; detail.setAttribute("aria-hidden", "false"); detail.offsetWidth; detail.classList.add("show");
+    const fr = $("#frame"), F = fr.getBoundingClientRect(), T = tileEl.getBoundingClientRect();
+    const finish = () => { fr.style.visibility = "visible"; detail.classList.add("in"); };
+    if (reduced) { finish(); return; }
+    const fly = document.createElement("div"); fly.className = "fly"; fly.style.backgroundImage = `url("${it.thumb}")`; fly.id = "fly";
+    const box0 = r => ({ left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
+    Object.assign(fly.style, box0(T)); document.body.appendChild(fly);
+    fly.animate([box0(T), box0(F)], { duration: 900, easing: "cubic-bezier(.7,0,.2,1)", fill: "forwards" }).onfinish = () => { fly.remove(); finish(); };
+  }
+
+  function closeDetail() {
+    if (!detailOpen) return;
+    const fr = $("#frame"), F = fr.getBoundingClientRect(); detail.classList.remove("in");
+    const done = () => { detail.classList.remove("show"); setTimeout(() => { detail.style.display = "none"; detail.setAttribute("aria-hidden", "true"); fr.style.visibility = "hidden"; detailOpen = false; }, 600); };
+    const ok = !reduced && lastTile && document.contains(lastTile) && lastTile.getBoundingClientRect().height > 0;
+    if (!ok) { done(); return; }
+    const T = lastTile.getBoundingClientRect(), fly = document.createElement("div"); fly.className = "fly"; fly.style.backgroundImage = `url("${current.thumb}")`;
+    const box0 = r => ({ left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
+    Object.assign(fly.style, box0(F)); document.body.appendChild(fly); fr.style.visibility = "hidden";
+    fly.animate([box0(F), box0(T)], { duration: 750, easing: "cubic-bezier(.7,0,.2,1)", fill: "forwards" }).onfinish = () => { fly.remove(); };
+    setTimeout(done, 450);
+  }
+
+  $("#dClose").addEventListener("click", closeDetail);
+  detail.addEventListener("click", e => { if (e.target === detail) closeDetail(); });
+  const wa = msg => window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+  $("#dOrder").addEventListener("click", () => { if (current) wa(`Hello, I would like to order "${current.name}" (${current.categoryLabel}).\nPhoto: https://drive.google.com/file/d/${current.id}/view`); });
+  $("#dAdd").addEventListener("click", () => { if (!current) return; box.has(current.id) ? box.delete(current.id) : box.set(current.id, current); syncBox(); });
+  $("#dCall").setAttribute("href", "tel:" + STORE_PHONE);
+
+  function syncBox() {
+    const n = box.size;
+    boxBtn.classList.toggle("show", n > 0);
+    boxBtn.textContent = `Send box (${n})`;
+    const on = current && box.has(current.id);
+    $("#dAdd").classList.toggle("on", !!on);
+    $("#dAdd").textContent = on ? "In my box ✓ (tap to remove)" : "Add to my box";
+  }
+
+  boxBtn.addEventListener("click", () => {
+    if (!box.size) return;
+    const lines = [...box.values()].map((it, i) => `${i + 1}. ${it.name} (${it.categoryLabel})\n   https://drive.google.com/file/d/${it.id}/view`);
+    wa(`Hello, I would like to order these chocolates from Choco·AI:\n\n${lines.join("\n")}\n\nPlease confirm availability and price.`);
+  });
+
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && detailOpen) closeDetail(); });
+  addEventListener("resize", () => { sizeCv(); build(); moveInd(); });
+
+  /* ================= INITIALIZE CATALOG ================= */
+  sizeCv();
+  moveInd();
+  build();
+  requestAnimationFrame(() => sheet.classList.add("open"));
+  last = performance.now();
+  raf = requestAnimationFrame(loop);
+
+  await fetchDriveCatalog();
+  build();
+});
+</script>
+</body>
+</html>
