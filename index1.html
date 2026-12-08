@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#150503" />
+<title>Build Your Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#150503;--maroon:#811A0E;--rust:#AF2E0F;--terra:#C33D16;--orange:#DD5117;--clay:#CD7457;--gold:#f7b267;
+--line:rgba(205,116,87,.32);--text:#fff6f3;--muted:#e3b8aa;--ease:cubic-bezier(.22,1,.36,1);
+--aw1:#C33D16;--aw2:#fff6f3;--wall:#3a0f09}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;background:radial-gradient(circle at 80% 0,#4a0f07,var(--bg) 60%);background-attachment:fixed;color:var(--text);font-family:Manrope,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px 14px;overflow-x:hidden}
+h1,.sign b{font-family:Fraunces,Georgia,serif}
+#spark,#confetti{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
+#confetti{z-index:9}
+button,.cat,.arrow{touch-action:manipulation}
+
+.app{position:relative;z-index:2;width:100%;max-width:1040px;display:grid;grid-template-columns:1.05fr .95fr;gap:26px;align-items:stretch;animation:rise .9s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}}
+
+/* ===== left: form panel ===== */
+.panel{background:rgba(30,8,5,.7);border:1px solid var(--line);border-radius:26px;padding:30px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 30px 70px rgba(0,0,0,.55);display:flex;flex-direction:column;min-width:0;scroll-margin-top:12px}
+.progress{margin-bottom:24px}
+.segs{display:flex;gap:6px;margin-bottom:10px}
+.segs i{flex:1;height:6px;border-radius:9px;background:rgba(205,116,87,.2);position:relative;overflow:hidden}
+.segs i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--orange),var(--gold));transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease)}
+.segs i.on::after{transform:scaleX(1)}
+#stepLabel{font-size:.82rem;color:var(--clay);font-weight:700}
+.step{display:none;flex:1}.step.active{display:block;animation:in .5s var(--ease) both}
+.step.back{animation-name:inb}
+@keyframes in{from{opacity:0;transform:translateX(40px)}}@keyframes inb{from{opacity:0;transform:translateX(-40px)}}
+h1{font-size:clamp(1.5rem,3.6vw,2rem);line-height:1.1;margin-bottom:8px;letter-spacing:-.4px}
+.sub{color:var(--muted);font-size:.93rem;line-height:1.55;margin-bottom:22px}
+.fg{margin-bottom:18px}
+label{display:block;font-size:.82rem;font-weight:700;color:var(--clay);margin-bottom:7px}
+input{width:100%;min-height:50px;padding:14px 15px;border-radius:13px;border:1px solid var(--line);background:rgba(18,4,2,.75);color:var(--text);font:inherit;font-size:16px;outline:none;transition:.25s;-webkit-appearance:none;appearance:none}
+input:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(221,81,23,.22)}
+input::placeholder{color:rgba(227,184,170,.45)}
+.row{display:flex;gap:10px}
+.row input{min-width:0;flex:1}
+.cc{padding:0 14px;min-height:50px;border-radius:13px;border:1px solid var(--line);background:rgba(18,4,2,.75);display:flex;align-items:center;font-weight:700;white-space:nowrap}
+.btn{position:relative;overflow:hidden;border:0;border-radius:13px;min-height:50px;padding:13px 22px;font:inherit;font-weight:700;color:#fff;cursor:pointer;transition:transform .25s var(--ease),box-shadow .25s;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:focus-visible,.cat:focus-visible,.arrow:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.btn:disabled{opacity:.6;cursor:wait}
+.pri{background:linear-gradient(135deg,var(--terra),var(--orange));box-shadow:0 10px 24px rgba(195,61,22,.4)}
+.sec{background:rgba(205,116,87,.12);border:1px solid var(--line)}
+@media(hover:hover){
+  .pri:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 30px rgba(221,81,23,.55)}
+  .sec:hover{background:rgba(205,116,87,.25)}
+  .cat:hover{transform:translateY(-3px);border-color:var(--clay);background:rgba(175,46,15,.22)}
+  .cat:hover span{transform:scale(1.25) rotate(-10deg)}
+  .plus:hover{transform:rotate(90deg)}
+  .arrow:hover{background:var(--orange);transform:scale(1.12)}
+}
+.btn:active:not(:disabled){transform:scale(.97)}
+.rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rp .6s forwards;pointer-events:none}
+@keyframes rp{to{transform:scale(4);opacity:0}}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:22px}
+.err{color:#ffa992;font-size:.85rem;font-weight:600;min-height:22px}
+.shake{animation:sh .45s}@keyframes sh{25%,75%{transform:translateX(-7px)}50%{transform:translateX(7px)}}
+kbd{background:rgba(205,116,87,.2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:.75rem}
+
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cat{display:flex;align-items:center;gap:10px;padding:11px;min-height:52px;border-radius:14px;background:rgba(25,7,4,.6);border:1px solid var(--line);cursor:pointer;user-select:none;-webkit-user-select:none;transition:.25s var(--ease)}
+.cat span{font-size:1.4rem;transition:transform .4s var(--ease)}
+.cat b{font-size:.74rem;line-height:1.2}
+.cat.sel{background:linear-gradient(135deg,var(--rust),var(--orange));border-color:#fff}
+
+.launch{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px;margin-bottom:18px;border-radius:15px;border:1px dashed var(--clay);background:rgba(175,46,15,.2)}
+.launch span{display:block;font-size:.8rem;color:var(--muted);margin-top:2px}
+.pw{position:relative}.pw input{padding-right:72px}
+.pw button{position:absolute;right:4px;top:50%;transform:translateY(-50%);min-width:60px;min-height:44px;background:none;border:0;color:var(--clay);font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
+.plus{width:54px;min-height:50px;flex-shrink:0;border:0;border-radius:13px;background:linear-gradient(135deg,var(--terra),var(--orange));color:#fff;font-size:1.6rem;cursor:pointer;transition:transform .3s var(--ease)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;min-height:40px}
+.chip{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:6px 6px 6px 14px;border-radius:99px;background:rgba(175,46,15,.35);border:1px solid var(--clay);font-size:.86rem;font-weight:600;animation:chip .45s var(--ease)}
+.chip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip button{width:30px;height:30px;flex-shrink:0;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:1rem;cursor:pointer}
+@keyframes chip{from{opacity:0;transform:scale(.4)}}
+.hintline{color:rgba(227,184,170,.6);font-size:.86rem}
+
+.tplcard{border:1px solid var(--line);border-radius:18px;padding:20px;background:rgba(18,4,2,.6);display:flex;gap:14px;align-items:center;touch-action:pan-y}
+.arrow{width:46px;height:46px;border-radius:50%;flex-shrink:0;border:1px solid var(--clay);background:var(--rust);color:#fff;font-size:1.1rem;cursor:pointer;transition:.25s var(--ease)}
+.tplbody{flex:1;min-width:0}.tplbody h2{font-family:Fraunces,serif;font-size:1.3rem;margin-bottom:4px}.tplbody p{font-size:.86rem;color:var(--muted);line-height:1.5}
+.sw{display:flex;gap:6px;margin-top:10px}.sw i{width:26px;height:10px;border-radius:5px}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:14px}.dots span{width:8px;height:8px;border-radius:9px;background:rgba(205,116,87,.3);transition:.4s var(--ease)}.dots .on{width:26px;background:var(--orange)}
+.swipehint{display:none;text-align:center;font-size:.75rem;color:rgba(227,184,170,.6);margin-top:8px}
+
+.badge{display:inline-block;font-size:.78rem;font-weight:700;color:#a8f0c6;background:rgba(34,139,87,.22);border:1px solid rgba(168,240,198,.3);padding:4px 11px;border-radius:99px;margin-bottom:14px}.badge.warn{color:#ffcf99;background:rgba(200,120,30,.2)}
+.sum{display:grid;gap:9px;padding:16px;border-radius:16px;border:1px solid var(--line);background:rgba(18,4,2,.65);font-size:.88rem}
+.sum div{display:flex;justify-content:space-between;gap:14px;padding-bottom:9px;border-bottom:1px solid rgba(205,116,87,.15);animation:in .5s var(--ease) both;animation-delay:calc(var(--i)*70ms + 500ms)}
+.sum div:last-child{border:0;padding:0}.sum span{color:var(--clay);font-weight:700;flex-shrink:0}.sum strong{text-align:right;word-break:break-word;min-width:0}
+
+/* ===== right: the live shopfront ===== */
+.stage{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-height:520px;border-radius:26px;border:1px solid var(--line);overflow:hidden;background:linear-gradient(#1f0805,#2d0d07 70%);padding:18px 18px 0;min-width:0}
+.moon{position:absolute;top:18px;right:22px;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6f3,var(--gold));box-shadow:0 0 40px var(--gold);transition:.9s var(--ease)}
+.stage.lit .moon{opacity:.25;transform:translateY(-14px)}
+.shop{width:100%;max-width:400px;position:relative;margin-bottom:-1px}
+.sign{position:relative;z-index:3;margin:0 auto -8px;width:82%;text-align:center;padding:12px 10px;border-radius:14px 14px 6px 6px;background:linear-gradient(#2a120b,#1b0a06);border:2px solid var(--gold);box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.sign::before,.sign::after{content:"";position:absolute;top:100%;width:3px;height:14px;background:var(--gold);left:18%}.sign::after{left:auto;right:18%}
+.sign .ic{display:inline-block;font-size:1.5rem;transition:transform .5s var(--ease)}
+.sign b{display:block;font-size:clamp(1.1rem,3.4vw,1.5rem);line-height:1.15;word-break:break-word;color:var(--gold);transition:text-shadow .8s}
+.sign small{font-size:.7rem;color:var(--muted);letter-spacing:.3px}
+.shop.open .sign b{text-shadow:0 0 8px var(--gold),0 0 22px var(--orange);animation:neon 3s infinite}
+@keyframes neon{92%,94%{opacity:.5}}
+.pop{animation:pop .5s var(--ease)}@keyframes pop{40%{transform:scale(1.18)}}
+.awning{height:62px;margin-top:6px;position:relative;z-index:2;background:repeating-linear-gradient(90deg,var(--aw1) 0 30px,var(--aw2) 30px 60px);
+  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 15px) no-repeat,radial-gradient(circle at 15px 0,#000 14.5px,transparent 15px) bottom/30px 15px repeat-x;
+  mask:linear-gradient(#000 0 0) top/100% calc(100% - 15px) no-repeat,radial-gradient(circle at 15px 0,#000 14.5px,transparent 15px) bottom/30px 15px repeat-x;
+  transform:scaleY(.45);transform-origin:top;transition:transform 1.3s cubic-bezier(.3,1.5,.5,1),background .6s}
+.shop.open .awning{transform:scaleY(1)}
+.front{display:flex;gap:10px;padding:14px 12px 0;background:var(--wall);margin-top:-30px;padding-top:44px;border-radius:0 0 4px 4px;transition:background .6s;min-height:250px}
+.window{flex:1;min-width:0;border-radius:10px 10px 0 0;border:3px solid #8a5a3c;background:rgba(0,0,0,.35);padding:8px;position:relative;overflow:hidden;transition:.9s}
+.shop.open .window{background:radial-gradient(circle at 50% 0,rgba(247,178,103,.45),rgba(0,0,0,.25) 80%);box-shadow:inset 0 0 30px rgba(247,178,103,.35)}
+.shelf{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:6px 6px;align-content:start}
+.item{text-align:center;font-size:.62rem;font-weight:700;line-height:1.15;padding:4px 2px 5px;border-bottom:4px solid #8a5a3c;animation:drop .8s cubic-bezier(.3,1.6,.5,1) both;word-break:break-word}
+.item i{display:block;font-style:normal;font-size:1.5rem;margin-bottom:1px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+.item.more{display:grid;place-items:center;font-size:.9rem;color:var(--gold)}
+@keyframes drop{from{opacity:0;transform:translateY(-130px) rotate(-25deg)}60%{transform:translateY(0) rotate(4deg)}}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:14px;font-size:.78rem;color:rgba(227,184,170,.6)}
+.door{width:30%;max-width:104px;border:3px solid #8a5a3c;border-bottom:0;border-radius:40px 40px 0 0;background:linear-gradient(#4a2314,#2a120b);position:relative;display:flex;flex-direction:column;align-items:center;padding-top:16px;gap:7px}
+.door::after{content:"";position:absolute;right:9px;top:52%;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.flip{perspective:300px;width:64px;height:24px;position:relative;transform-style:preserve-3d;transition:transform .9s var(--ease)}
+.flip i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:.62rem;font-weight:800;letter-spacing:1px;border-radius:5px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip i:first-child{background:#6b1a10;color:#ffb3a0}.flip i:last-child{background:#1f7a46;color:#c6ffe0;transform:rotateX(180deg)}
+.shop.open .flip{transform:rotateX(180deg)}
+.plq{font-size:.56rem;font-weight:700;background:rgba(247,178,103,.16);border:1px solid rgba(247,178,103,.4);color:var(--gold);padding:3px 5px;border-radius:5px;max-width:92%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;animation:pop .5s var(--ease)}
+.ground{width:calc(100% + 36px);height:22px;margin:0 -18px;background:#0e0302;border-top:2px solid rgba(205,116,87,.3)}
+.shadow-lamp{position:absolute;left:50%;bottom:0;width:260px;height:120px;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 100%,rgba(247,178,103,.35),transparent 70%);opacity:0;transition:opacity 1s;pointer-events:none}
+.stage.lit .shadow-lamp{opacity:1}
+.stage.lit{background:linear-gradient(#2b0d06,#4a1a0c 75%)}
+
+/* ===== tablet & mobile ===== */
+@media(max-width:860px){
+  body{align-items:flex-start;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+  .app{grid-template-columns:1fr;gap:14px}
+  .stage{order:-1;min-height:0;padding:12px 12px 0;border-radius:20px}
+  .moon{width:28px;height:28px;top:10px;right:14px}
+  .shop{max-width:340px}
+  .sign{width:88%;padding:7px 8px}
+  .sign .ic{font-size:1.15rem}
+  .sign b{font-size:1.05rem}
+  .sign small{font-size:.62rem}
+  .awning{height:38px;margin-top:4px}
+  .front{min-height:128px;padding:10px 10px 0;padding-top:28px;margin-top:-18px;gap:8px}
+  .window{padding:6px;min-height:100px;border-width:2px}
+  .item{font-size:.56rem;padding:3px 1px 4px;border-bottom-width:3px}
+  .item i{font-size:1.15rem}
+  .empty{font-size:.7rem}
+  .door{padding-top:10px;gap:5px;border-width:2px;border-radius:30px 30px 0 0}
+  .flip{width:52px;height:20px}.flip i{font-size:.56rem}
+  .ground{height:14px;width:calc(100% + 24px);margin:0 -12px}
+  .panel{padding:20px 16px;border-radius:22px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+  .progress{margin-bottom:18px}
+  .sub{font-size:.9rem;margin-bottom:18px}
+  .actions{margin-top:18px}
+  .actions .btn{flex:1}
+  .actions .sec{flex:0 0 auto;padding-left:16px;padding-right:16px}
+  .launch .btn{width:100%}
+  .swipehint{display:block}
+  kbd{display:none}
+}
+@media(max-width:560px){
+  .cats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cat{padding:10px}.cat b{font-size:.72rem}
+  .tplcard{padding:14px 12px;gap:8px}
+  .tplbody h2{font-size:1.1rem}
+  .arrow{width:42px;height:42px}
+  .sum{font-size:.84rem;padding:14px}
+  .sum div{flex-direction:column;gap:2px}.sum strong{text-align:left}
+}
+@media(max-width:360px){
+  .panel{padding:16px 12px}
+  .cc{padding:0 10px;font-size:.9rem}
+}
+@media(max-height:500px) and (orientation:landscape){.stage{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<canvas id="spark"></canvas><canvas id="confetti"></canvas>
+
+<main class="app" id="app">
+<div class="panel" id="panel">
+  <div class="progress" id="progress"><div class="segs" id="segs"></div><div id="stepLabel"></div></div>
+
+  <section class="step active" id="step-1">
+    <h1>Let’s build your shop</h1>
+    <p class="sub">Tell us who’s behind the counter. Watch your signboard update as you type.</p>
+    <div class="fg"><label for="customerName">Customer name</label><input type="text" id="customerName" placeholder="e.g., Arjun Kumar" autocomplete="name" enterkeyhint="next"></div>
+    <div class="fg"><label for="whatsappNumber">WhatsApp number</label><div class="row"><div class="cc">🇮🇳 +91</div><input type="tel" id="whatsappNumber" placeholder="98765 43210" maxlength="15" inputmode="numeric" autocomplete="tel-national" enterkeyhint="go"></div></div>
+    <div class="err" id="err-1" role="alert"></div>
+    <div class="actions"><span></span><button class="btn pri" onclick="validateStep1()">Continue →</button></div>
+  </section>
+
+  <section class="step" id="step-2">
+    <h1>What will you sell?</h1>
+    <p class="sub">Pick a category and your shop gets its look.</p>
+    <div class="cats" id="categoryGrid"></div>
+    <div class="err" id="err-2" role="alert"></div>
+    <div class="actions"><button class="btn sec" onclick="goToStep(1)">← Back</button><button class="btn pri" onclick="validateStep2()">Continue →</button></div>
+  </section>
+
+  <section class="step" id="step-3">
+    <h1>Give the shop an email address</h1>
+    <p class="sub">Create a new Gmail for the store, then enter it here. It goes on the door plaque.</p>
+    <div class="launch"><div><strong>Need a fresh Gmail account?</strong><span>Opens Google sign-up in a new tab.</span></div><button class="btn pri" type="button" onclick="openGmailSignup()">Create Gmail ↗</button></div>
+    <div class="fg"><label for="gmailId">New Gmail ID</label><input type="email" id="gmailId" placeholder="yourstorename@gmail.com" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" enterkeyhint="next"></div>
+    <div class="fg"><label for="gmailPass">Password</label><div class="pw"><input type="password" id="gmailPass" placeholder="Enter your Gmail password" autocomplete="off" autocapitalize="none" enterkeyhint="go"><button type="button" id="tg" onclick="togglePassword()">Show</button></div></div>
+    <div class="err" id="err-3" role="alert"></div>
+    <div class="actions"><button class="btn sec" onclick="goToStep(2)">← Back</button><button class="btn pri" onclick="validateStep3()">Continue →</button></div>
+  </section>
+
+  <section class="step" id="step-4">
+    <h1>Stock the shelves</h1>
+    <p class="sub">Type a product and tap <strong>+</strong> (or press <kbd>Enter</kbd>). Each one drops onto a shelf. When you’re done, tap Next.</p>
+    <div class="fg"><label for="productInput">Product name</label><div class="row"><input type="text" id="productInput" placeholder="e.g., Belgian Dark Truffle Box" enterkeyhint="done"><button type="button" class="plus" aria-label="Add product" onclick="addProduct()">+</button></div></div>
+    <div class="chips" id="productList"></div>
+    <div class="err" id="err-4" role="alert"></div>
+    <div class="actions"><button class="btn sec" onclick="goToStep(3)">← Back</button><button class="btn pri" onclick="validateStep4()">Next: choose a look →</button></div>
+  </section>
+
+  <section class="step" id="step-5">
+    <h1>Choose your shop’s look</h1>
+    <p class="sub">Flip through styles with the arrows. The shopfront changes live.</p>
+    <div class="tplcard" id="tplcard"><button class="arrow" onclick="changeTemplate(-1)" aria-label="Previous template">←</button><div class="tplbody"><h2 id="tName"></h2><p id="tDesc"></p><div class="sw" id="tSw"></div></div><button class="arrow" onclick="changeTemplate(1)" aria-label="Next template">→</button></div>
+    <div class="dots" id="dots"></div>
+    <div class="swipehint">Tip: swipe the card left or right</div>
+    <div class="actions"><button class="btn sec" onclick="goToStep(4)">← Back</button><button class="btn pri" id="finishBtn" onclick="finishSetup()">Open my shop ✓</button></div>
+  </section>
+
+  <section class="step" id="step-6">
+    <div class="badge" id="syncStatusBadge">● Saved to Google Sheets</div>
+    <h1>Your shop is open!</h1>
+    <p class="sub">The sign is lit and the shelves are stocked. Our team will set up your online storefront shortly.</p>
+    <div class="sum" id="summaryBox"></div>
+    <div class="actions"><button class="btn sec" onclick="location.reload()">Start over</button><span></span></div>
+  </section>
+</div>
+
+<aside class="stage" id="stage" aria-label="Live preview of your shop">
+  <div class="moon"></div><div class="shadow-lamp"></div>
+  <div class="shop" id="shop">
+    <div class="sign"><span class="ic" id="signIcon">🏪</span><b id="signName">Your Store</b><small id="signCat">opening soon</small></div>
+    <div class="awning"></div>
+    <div class="front">
+      <div class="window"><div class="shelf" id="shelf"></div><div class="empty" id="empty">Shelves are empty.<br>Add products to stock them.</div></div>
+      <div class="door"><div class="flip"><i>CLOSED</i><i>OPEN</i></div><div id="plq"></div></div>
+    </div>
+  </div>
+  <div class="ground"></div>
+</aside>
+</main>
+
+<script>
+const SCRIPT_URL="https://script.google.com/macros/s/AKfycbz6EpS1DeV-OO1QTjLpY0UJZ-dEkaE0zpioxPCuYRRj31HKn3t_6IqyyhNfnCkmkRvb/exec";
+const state={leadId:"LEAD-"+Date.now(),currentStep:1,customerName:"",whatsappNumber:"",category:"",gmailId:"",gmailPassword:"",products:[],templateIndex:0};
+const CATS=[["HOME APPLIANCES","🔌"],["BEAUTY SALOON","💇‍♀️"],["CHOCOLATES","🍫"],["CUSTOMISED GIFTS","🎁"],["EYEWEAR","🕶️"],["FOOTWEAR","👟"],["FURNITURE","🛋️"],["KIDS COLLECTIONS","🧸"],["LEATHER GOODS","👜"],["MENS COLLECTIONS","👔"],["SAREE","🥻"]];
+const TPL=[
+ {name:"Terracotta Atelier",tagline:"Warm luxury showcase with instant WhatsApp checkout and a sticky catalog bar.",cols:3,sw:["#C33D16","#fff6f3","#3a0f09"]},
+ {name:"Ember Minimal Grid",tagline:"Clean, high-contrast product cards built for fast mobile browsing.",cols:2,sw:["#1a0704","#DD5117","#2b0b07"]},
+ {name:"Rust & Clay Editorial",tagline:"Story-driven lookbook with full-width hero banners and featured drops.",cols:3,sw:["#AF2E0F","#CD7457","#4a160c"]},
+ {name:"Warm Clay Express",tagline:"One-page quick-order menu made for repeat WhatsApp buyers.",cols:4,sw:["#811A0E","#f7b267","#5a2418"]}];
+const TITLES=["Contact","Category","Gmail","Products","Look"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const icon=()=>(CATS.find(c=>c[0]===state.category)||[0,"🛍️"])[1];
+const isSmall=()=>matchMedia("(max-width:860px)").matches;
+const isTouch=()=>matchMedia("(pointer:coarse)").matches;
+/* on touch devices don't auto-open the keyboard when a step changes */
+const autoFocus=id=>{if(!isTouch())$(id).focus()};
+
+async function syncToGoogleSheets(isComplete=false){
+  const payload={...state,selectedTemplate:TPL[state.templateIndex].name,isComplete};
+  try{await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});return true}
+  catch(e){console.error("Failed to sync to Google Sheets:",e);return false}
+}
+
+/* ---- live shop ---- */
+function bump(el){el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}
+function drawSign(){
+  $("signName").textContent=state.customerName?state.customerName+"’s":"Your Store";
+  $("signIcon").textContent=icon();
+  $("signCat").textContent=state.category?state.category.toLowerCase():"opening soon";
+}
+function drawPlaques(){
+  $("plq").innerHTML=(state.whatsappNumber?`<div class="plq">📱 ${esc(state.whatsappNumber)}</div>`:"")+(state.gmailId?`<div class="plq" style="margin-top:4px">✉️ ${esc(state.gmailId)}</div>`:"");
+}
+function drawShelf(newOnly){
+  const sh=$("shelf"),rows=isSmall()?2:3,max=TPL[state.templateIndex].cols*rows,list=state.products.slice(0,state.products.length>max?max-1:max);
+  sh.style.setProperty("--cols",TPL[state.templateIndex].cols);
+  sh.innerHTML=list.map((p,i)=>`<div class="item" style="${newOnly&&i<list.length-1?"animation:none":""}"><i>${icon()}</i>${esc(p.length>14?p.slice(0,13)+"…":p)}</div>`).join("")+(state.products.length>max?`<div class="item more">+${state.products.length-max+1}</div>`:"");
+  $("empty").style.display=state.products.length?"none":"grid";
+}
+function drawLook(){
+  $("shop").parentElement.className="stage"+(state.currentStep===6?" lit":"");
+  $("shop").className="shop t"+state.templateIndex+(state.currentStep===6?" open":"");
+  $("shop").style.cssText="";
+  document.querySelector(".stage").classList.add("t"+state.templateIndex);
+  [0,1,2,3].forEach(i=>document.querySelector(".stage").classList.toggle("t"+i,i===state.templateIndex));
+}
+/* theme vars live on .shop via class; mirror them from .stage so the awning/wall pick them up */
+const style=document.createElement("style");
+style.textContent=[0,1,2,3].map(i=>`.stage.t${i} .shop{${["--aw1:#C33D16;--aw2:#fff6f3;--wall:#3a0f09","--aw1:#1a0704;--aw2:#DD5117;--wall:#2b0b07","--aw1:#AF2E0F;--aw2:#CD7457;--wall:#4a160c","--aw1:#811A0E;--aw2:#f7b267;--wall:#5a2418"][i]}}`).join("");
+document.head.appendChild(style);
+/* re-flow shelf when the phone rotates / window resizes */
+let rzT;addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>drawShelf(),150)});
+
+/* ---- progress ---- */
+function renderProgress(n){
+  $("segs").innerHTML=TITLES.map((_,i)=>`<i class="${i<n?"on":""}"></i>`).join("");
+  $("stepLabel").textContent=`Step ${n} of 5 · ${TITLES[n-1]}`;
+}
+
+/* ---- categories ---- */
+CATS.forEach(([name,ic])=>{
+  const el=document.createElement("div");el.className="cat";el.tabIndex=0;el.setAttribute("role","button");el.dataset.c=name;
+  el.innerHTML=`<span>${ic}</span><b>${name}</b>`;
+  el.onclick=()=>selectCategory(name);
+  el.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();e.stopPropagation();selectCategory(name)}};
+  $("categoryGrid").appendChild(el);
+});
+function selectCategory(n){
+  state.category=n;
+  document.querySelectorAll(".cat").forEach(e=>e.classList.toggle("sel",e.dataset.c===n));
+  $("err-2").textContent="";drawSign();bump($("signIcon"));drawShelf();
+}
+
+/* ---- navigation ---- */
+function goToStep(n){
+  const dir=n>=state.currentStep?"":" back";
+  document.querySelectorAll(".step").forEach(s=>s.className="step");
+  $("step-"+n).className="step active"+dir;
+  state.currentStep=n;
+  $("progress").style.display=n<=5?"block":"none";
+  if(n<=5)renderProgress(n);
+  drawLook();
+  if(n===1)autoFocus("customerName");
+  if(n===3)autoFocus("gmailId");
+  if(n===4){autoFocus("productInput");renderChips()}
+  if(n===5)renderTpl();
+  if(n===6)burst();
+  /* mobile: bring the new step into view (final step shows the lit shop first) */
+  if(isSmall()){
+    if(n===6)window.scrollTo({top:0,behavior:"smooth"});
+    else $("panel").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+}
+function fail(id,msg,f){
+  $(id).textContent=msg;const p=$("panel");p.classList.remove("shake");void p.offsetWidth;p.classList.add("shake");
+  if(f)$(f).focus();return false;
+}
+
+$("customerName").addEventListener("input",e=>{state.customerName=e.target.value.trim();drawSign();bump($("signName"))});
+$("gmailId").addEventListener("input",e=>{state.gmailId=e.target.value.trim();drawPlaques()});
+
+function validateStep1(){
+  const name=$("customerName").value.trim(),phone=$("whatsappNumber").value.replace(/\s+/g,"");
+  if(!name)return fail("err-1","Please enter your name.","customerName");
+  if(!/^\d{8,15}$/.test(phone))return fail("err-1","Enter a valid WhatsApp number (8–15 digits).","whatsappNumber");
+  $("err-1").textContent="";state.customerName=name;state.whatsappNumber="+91"+phone;
+  if(document.activeElement)document.activeElement.blur();
+  drawSign();drawPlaques();goToStep(2);syncToGoogleSheets(false);
+}
+function validateStep2(){
+  if(!state.category)return fail("err-2","Select one category to continue.");
+  $("err-2").textContent="";goToStep(3);syncToGoogleSheets(false);
+}
+function openGmailSignup(){
+  if(isSmall()||isTouch()){window.open("https://accounts.google.com/signup","_blank","noopener");return}
+  const w=520,h=680,l=screenX+(outerWidth-w)/2,t=screenY+(outerHeight-h)/2;
+  window.open("https://accounts.google.com/signup","GmailSignupWindow",`width=${w},height=${h},left=${l},top=${t},resizable=yes,scrollbars=yes`);
+}
+function togglePassword(){const p=$("gmailPass"),s=p.type==="password";p.type=s?"text":"password";$("tg").textContent=s?"Hide":"Show"}
+function validateStep3(){
+  const g=$("gmailId").value.trim(),p=$("gmailPass").value.trim();
+  if(!g||!g.includes("@"))return fail("err-3","Enter your newly created Gmail ID.","gmailId");
+  if(p.length<6)return fail("err-3","Enter the password (at least 6 characters).","gmailPass");
+  $("err-3").textContent="";state.gmailId=g;state.gmailPassword=p;drawPlaques();
+  if(document.activeElement)document.activeElement.blur();
+  goToStep(4);syncToGoogleSheets(false);
+}
+
+/* ---- products ---- */
+function addProduct(){
+  const i=$("productInput"),v=i.value.trim();
+  if(!v)return fail("err-4","Type a product name before tapping +.","productInput");
+  $("err-4").textContent="";state.products.push(v);i.value="";i.focus({preventScroll:true});renderChips();drawShelf(true);
+}
+function removeProduct(i){state.products.splice(i,1);renderChips();drawShelf()}
+function renderChips(){
+  $("productList").innerHTML=state.products.length?state.products.map((p,i)=>`<div class="chip"><span>${esc(p)}</span><button type="button" onclick="removeProduct(${i})" aria-label="Remove ${esc(p)}">×</button></div>`).join(""):'<span class="hintline">Your first product lands on the top shelf.</span>';
+}
+function validateStep4(){
+  if($("productInput").value.trim())return addProduct();
+  if(!state.products.length)return fail("err-4","Add at least one product before continuing.","productInput");
+  $("err-4").textContent="";goToStep(5);syncToGoogleSheets(false);
+}
+
+/* ---- templates ---- */
+function changeTemplate(d){state.templateIndex=(state.templateIndex+d+TPL.length)%TPL.length;renderTpl();drawLook();drawShelf()}
+function renderTpl(){
+  const t=TPL[state.templateIndex];
+  $("tName").textContent=t.name;$("tDesc").textContent=t.tagline;
+  $("tSw").innerHTML=t.sw.map(c=>`<i style="background:${c}"></i>`).join("");
+  $("dots").innerHTML=TPL.map((_,i)=>`<span class="${i===state.templateIndex?"on":""}"></span>`).join("");
+  drawShelf();
+}
+/* swipe left/right on the template card */
+(function(){
+  const c=$("tplcard");let sx=0,sy=0;
+  c.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  c.addEventListener("touchend",e=>{
+    const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)changeTemplate(dx<0?1:-1);
+  },{passive:true});
+})();
+
+/* ---- finish ---- */
+async function finishSetup(){
+  const b=$("finishBtn");b.disabled=true;b.textContent="Saving to sheet…";
+  const ok=await syncToGoogleSheets(true);
+  const rows=[["Lead ID",state.leadId],["Customer name",state.customerName],["WhatsApp",state.whatsappNumber],["Category",state.category],["Gmail ID",state.gmailId],[`Products (${state.products.length})`,state.products.join(", ")],["Selected template",TPL[state.templateIndex].name]];
+  $("summaryBox").innerHTML=rows.map((r,i)=>`<div style="--i:${i}"><span>${r[0]}</span><strong>${esc(r[1])}</strong></div>`).join("");
+  if(!ok){$("syncStatusBadge").textContent="● Sync retry needed — check network";$("syncStatusBadge").classList.add("warn")}
+  b.disabled=false;b.textContent="Open my shop ✓";goToStep(6);
+}
+
+/* ---- keyboard ---- */
+document.addEventListener("keydown",e=>{
+  if(e.key==="Enter"){
+    if(e.target.closest("button")||e.target.closest(".cat"))return;
+    e.preventDefault();const s=state.currentStep,a=document.activeElement.id;
+    if(s===1)a==="customerName"?$("whatsappNumber").focus():validateStep1();
+    else if(s===2)validateStep2();
+    else if(s===3)a==="gmailId"?$("gmailPass").focus():validateStep3();
+    else if(s===4)$("productInput").value.trim()?addProduct():validateStep4();
+    else if(s===5)finishSetup();
+  }
+  if(state.currentStep===5){if(e.key==="ArrowRight")changeTemplate(1);if(e.key==="ArrowLeft")changeTemplate(-1)}
+});
+document.addEventListener("pointerdown",e=>{
+  const b=e.target.closest(".btn");if(!b)return;
+  const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)/3,s=document.createElement("span");
+  s.className="rip";s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;
+  b.appendChild(s);setTimeout(()=>s.remove(),620);
+});
+
+/* ---- embers (lighter on phones) ---- */
+(function(){
+  const c=$("spark"),x=c.getContext("2d");let W,H;const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight};rs();addEventListener("resize",rs);
+  const count=isSmall()?14:34;
+  const P=Array.from({length:count},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2+.6,v:Math.random()*.4+.15,o:Math.random()*.5+.2,p:Math.random()*6}));
+  (function f(t){
+    if(!document.hidden){
+      x.clearRect(0,0,W,H);P.forEach(p=>{p.y-=p.v;p.x+=Math.sin(t/1800+p.p)*.3;if(p.y<-10){p.y=H+10;p.x=Math.random()*W}
+      x.beginPath();x.fillStyle=`rgba(221,110,60,${p.o})`;x.arc(p.x,p.y,p.r,0,7);x.fill()});
+    }
+    requestAnimationFrame(f)})(0);
+})();
+
+/* ---- confetti ---- */
+function burst(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const c=$("confetti"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+  const cols=["#DD5117","#C33D16","#CD7457","#fff6f3","#f7b267"],r=$("stage").getBoundingClientRect();
+  const sm=isSmall(),P=Array.from({length:sm?80:130},()=>({x:r.left+r.width/2,y:r.top+r.height*.4,vx:(Math.random()-.5)*(sm?11:15),vy:Math.random()*-13-3,w:Math.random()*8+4,h:Math.random()*5+3,a:0,va:(Math.random()-.5)*.4,c:cols[Math.random()*5|0]}));
+  let n=0;(function f(){x.clearRect(0,0,c.width,c.height);
+    P.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});
+    if(++n<220)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})();
+}
+
+renderProgress(1);drawSign();drawShelf();drawLook();
+if(!isTouch())$("customerName").focus();
+</script>
+</body>
+</html>
