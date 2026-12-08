@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Storefront Setup Wizard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#150503; --maroon:#811A0E; --rust:#AF2E0F; --terra:#C33D16; --orange:#DD5117; --clay:#CD7457;
+  --line:rgba(205,116,87,.32); --text:#fff6f3; --muted:#e3b8aa; --glass:rgba(34,10,6,.62);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  min-height:100vh;background:var(--bg);color:var(--text);
+  font-family:Manrope,-apple-system,"Segoe UI",Roboto,sans-serif;
+  display:flex;align-items:center;justify-content:center;padding:28px 16px;overflow-x:hidden;
+}
+h1,.tpl-title{font-family:Fraunces,Georgia,serif}
+
+/* ---------- living background ---------- */
+.aurora{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;animation:drift 18s ease-in-out infinite alternate}
+.b1{width:520px;height:520px;background:var(--maroon);top:-140px;right:-120px}
+.b2{width:440px;height:440px;background:var(--orange);bottom:-180px;left:-120px;opacity:.32;animation-duration:23s}
+.b3{width:300px;height:300px;background:var(--clay);top:40%;left:45%;opacity:.16;animation-duration:27s}
+@keyframes drift{to{transform:translate(70px,50px) scale(1.18)}}
+#spark{position:fixed;inset:0;z-index:1;pointer-events:none}
+
+/* ---------- card ---------- */
+.wizard{
+  position:relative;z-index:2;width:100%;max-width:860px;background:var(--glass);
+  border:1px solid var(--line);border-radius:28px;padding:34px 34px 30px;
+  box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.07);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  animation:rise .9s var(--ease) both;
+}
+.wizard::before{ /* rotating glow edge */
+  content:"";position:absolute;inset:-1px;border-radius:29px;padding:1px;z-index:-1;
+  background:conic-gradient(from var(--a,0deg),transparent 0 70%,var(--orange),transparent);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;animation:spin 7s linear infinite;
+}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+@keyframes rise{from{opacity:0;transform:translateY(34px) scale(.97)}}
+
+/* ---------- stepper ---------- */
+.stepper{display:flex;align-items:center;margin-bottom:30px}
+.node{display:flex;flex-direction:column;align-items:center;gap:8px;flex:0 0 auto;min-width:58px}
+.dot{
+  width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:1rem;
+  border:1.5px solid var(--line);background:rgba(20,5,3,.7);color:var(--muted);
+  transition:all .5s var(--ease);position:relative;
+}
+.node.active .dot{background:linear-gradient(135deg,var(--terra),var(--orange));border-color:#fff;color:#fff;transform:scale(1.12);box-shadow:0 0 0 6px rgba(221,81,23,.2)}
+.node.active .dot::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1.5px solid var(--orange);animation:ping 2s ease-out infinite}
+@keyframes ping{to{transform:scale(1.5);opacity:0}}
+.node.done .dot{background:var(--rust);border-color:var(--clay);color:#fff}
+.node small{font-size:.72rem;color:var(--muted);font-weight:600;transition:color .3s}
+.node.active small{color:#fff}
+.bar{flex:1;height:2px;background:var(--line);margin:0 4px 22px;position:relative;overflow:hidden;border-radius:2px}
+.bar i{position:absolute;inset:0;background:linear-gradient(90deg,var(--orange),var(--clay));transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease)}
+.bar.fill i{transform:scaleX(1)}
+
+/* ---------- steps ---------- */
+.step{display:none}
+.step.active{display:block}
+.step.active.fwd{animation:inR .55s var(--ease) both}
+.step.active.back{animation:inL .55s var(--ease) both}
+@keyframes inR{from{opacity:0;transform:translateX(46px)}}
+@keyframes inL{from{opacity:0;transform:translateX(-46px)}}
+.step.active .stag{animation:pop .6s var(--ease) both;animation-delay:calc(var(--i,0)*70ms + 120ms)}
+@keyframes pop{from{opacity:0;transform:translateY(16px)}}
+
+h1{font-size:clamp(1.6rem,4.4vw,2.2rem);font-weight:800;line-height:1.1;letter-spacing:-.5px;margin-bottom:10px}
+.subtitle{color:var(--muted);font-size:.97rem;line-height:1.55;margin-bottom:26px;max-width:58ch}
+.form-group{margin-bottom:20px}
+label{display:block;font-size:.84rem;font-weight:700;color:var(--clay);margin-bottom:8px}
+
+.field{position:relative}
+input[type=text],input[type=tel],input[type=email],input[type=password]{
+  width:100%;padding:15px 16px;border-radius:14px;border:1px solid var(--line);
+  background:rgba(18,4,2,.7);color:var(--text);font:inherit;font-size:1rem;outline:none;
+  transition:border-color .25s,box-shadow .25s,background .25s;
+}
+input::placeholder{color:rgba(227,184,170,.45)}
+input:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(221,81,23,.22);background:rgba(30,7,4,.85)}
+.phone-row{display:flex;gap:10px}
+.cc{padding:0 16px;border-radius:14px;border:1px solid var(--line);background:rgba(18,4,2,.7);display:flex;align-items:center;gap:8px;font-weight:700}
+
+.btn{
+  position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:14px 26px;border-radius:14px;border:none;font:inherit;font-weight:700;font-size:.97rem;cursor:pointer;
+  transition:transform .25s var(--ease),box-shadow .25s,background .25s;color:#fff;
+}
+.btn:focus-visible,.nav-arrow:focus-visible,.cat:focus-visible,.btn-plus:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.btn:disabled{opacity:.65;cursor:wait}
+.btn-primary{background:linear-gradient(135deg,var(--terra),var(--orange));box-shadow:0 10px 26px rgba(195,61,22,.4)}
+.btn-primary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 16px 34px rgba(221,81,23,.55)}
+.btn-primary:active{transform:translateY(0) scale(.97)}
+.btn-primary::before{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);transition:left .7s}
+.btn-primary:hover::before{left:130%}
+.btn-secondary{background:rgba(205,116,87,.12);border:1px solid var(--line)}
+.btn-secondary:hover{background:rgba(205,116,87,.24);transform:translateX(-2px)}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+
+.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:26px;flex-wrap:wrap}
+.hint{font-size:.8rem;color:var(--clay)}
+kbd{background:rgba(205,116,87,.2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:.74rem;font-family:ui-monospace,monospace}
+.error{color:#ffa992;font-size:.86rem;font-weight:600;min-height:22px;margin-top:6px}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+
+/* ---------- categories ---------- */
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;perspective:900px}
+.cat{
+  position:relative;display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;
+  background:rgba(25,7,4,.6);border:1px solid var(--line);cursor:pointer;user-select:none;
+  transition:transform .25s var(--ease),background .25s,border-color .25s,box-shadow .25s;
+}
+.cat:hover{border-color:var(--clay);background:rgba(175,46,15,.22);transform:translateY(-3px) rotateX(4deg)}
+.cat .ic{width:40px;height:40px;border-radius:12px;background:rgba(205,116,87,.18);display:grid;place-items:center;font-size:1.25rem;transition:transform .4s var(--ease)}
+.cat:hover .ic{transform:scale(1.15) rotate(-8deg)}
+.cat b{font-size:.8rem;letter-spacing:.3px;line-height:1.25}
+.cat.sel{background:linear-gradient(135deg,var(--rust),var(--orange));border-color:#fff;box-shadow:0 12px 28px rgba(221,81,23,.45)}
+.cat.sel .ic{background:rgba(255,255,255,.22);animation:bounce .5s var(--ease)}
+.cat.sel::after{content:"✓";position:absolute;top:8px;right:10px;font-size:.75rem;font-weight:800}
+@keyframes bounce{40%{transform:scale(1.35) rotate(10deg)}}
+
+/* ---------- gmail ---------- */
+.launcher{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:18px;margin-bottom:22px;border-radius:16px;border:1px dashed var(--clay);background:linear-gradient(120deg,rgba(175,46,15,.25),rgba(175,46,15,.08));position:relative;overflow:hidden}
+.launcher::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.07) 50%,transparent 65%);transform:translateX(-100%);animation:sheen 4.5s ease-in-out infinite}
+@keyframes sheen{60%,100%{transform:translateX(100%)}}
+.launcher strong{display:block;margin-bottom:3px}
+.launcher span{font-size:.83rem;color:var(--muted)}
+.toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--clay);cursor:pointer;font:inherit;font-size:.82rem;font-weight:700}
+#gmailPass{padding-right:64px}
+
+/* ---------- products ---------- */
+.prod-row{display:flex;gap:10px}
+.btn-plus{width:54px;border-radius:14px;border:none;background:linear-gradient(135deg,var(--terra),var(--orange));color:#fff;font-size:1.7rem;cursor:pointer;transition:transform .3s var(--ease)}
+.btn-plus:hover{transform:rotate(90deg) scale(1.08)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;min-height:46px}
+.chip{display:inline-flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:99px;background:rgba(175,46,15,.35);border:1px solid var(--clay);font-size:.9rem;font-weight:600;animation:chipIn .5s var(--ease) both}
+.chip.out{animation:chipOut .25s ease forwards}
+.chip button{width:24px;height:24px;border-radius:50%;border:none;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;line-height:1}
+.chip button:hover{background:rgba(255,255,255,.3)}
+@keyframes chipIn{from{opacity:0;transform:scale(.4) translateY(10px)}}
+@keyframes chipOut{to{opacity:0;transform:scale(.4)}}
+.empty{color:rgba(227,184,170,.6);font-size:.9rem;align-self:center}
+
+/* ---------- templates ---------- */
+.carousel{display:flex;align-items:center;gap:14px}
+.nav-arrow{width:48px;height:48px;border-radius:50%;flex-shrink:0;border:1px solid var(--clay);background:var(--rust);color:#fff;font-size:1.2rem;cursor:pointer;transition:transform .25s var(--ease),background .25s}
+.nav-arrow:hover{background:var(--orange);transform:scale(1.12)}
+.viewport{flex:1;min-width:0;border-radius:20px;border:1px solid var(--line);background:#120403;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.browser{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#2b0b07;border-bottom:1px solid var(--line)}
+.browser i{width:10px;height:10px;border-radius:50%;background:var(--clay);opacity:.6}
+.url{margin-left:8px;flex:1;font-size:.76rem;color:var(--muted);background:rgba(0,0,0,.35);padding:4px 12px;border-radius:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.site{padding:20px;min-height:300px;transition:background .5s;display:flex;flex-direction:column;gap:14px}
+.site.swap>*{animation:swapIn .5s var(--ease) both}
+.site.swap>*:nth-child(2){animation-delay:.07s}.site.swap>*:nth-child(3){animation-delay:.14s}
+@keyframes swapIn{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.s-nav{display:flex;justify-content:space-between;align-items:center;font-size:.75rem;font-weight:700;opacity:.9}
+.s-nav span:last-child{background:rgba(255,255,255,.2);padding:4px 10px;border-radius:99px}
+.s-hero .tpl-badge{display:inline-block;font-size:.7rem;font-weight:700;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.18);margin-bottom:8px}
+.tpl-title{font-size:1.55rem;font-weight:800;line-height:1.1;margin-bottom:6px}
+.tpl-desc{font-size:.86rem;opacity:.88;max-width:46ch}
+.s-grid{display:grid;gap:10px}
+.l0 .s-grid{grid-template-columns:repeat(3,1fr)}
+.l1 .s-grid{grid-template-columns:repeat(2,1fr)}
+.l2 .s-grid{grid-template-columns:1fr}
+.l3 .s-grid{grid-template-columns:repeat(3,1fr)}
+.l2 .s-hero{text-align:center}.l2 .tpl-desc{margin:auto}
+.p-card{background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px;font-size:.78rem;font-weight:600;display:flex;gap:8px;align-items:center;transition:transform .3s var(--ease)}
+.p-card:hover{transform:translateY(-3px)}
+.p-card em{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.2);flex-shrink:0;font-style:normal;display:grid;place-items:center}
+.l0 .p-card,.l3 .p-card{flex-direction:column;align-items:flex-start}
+.l3 .p-card{border-radius:99px;flex-direction:row}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:16px}
+.dots span{width:8px;height:8px;border-radius:99px;background:rgba(205,116,87,.3);transition:all .4s var(--ease)}
+.dots span.on{width:26px;background:var(--orange)}
+
+/* ---------- done ---------- */
+.badge{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;color:#a8f0c6;background:rgba(34,139,87,.22);border:1px solid rgba(168,240,198,.3);padding:5px 12px;border-radius:99px;margin-bottom:16px}
+.badge.warn{color:#ffcf99;background:rgba(200,120,30,.2);border-color:rgba(255,207,153,.3)}
+.check{width:84px;height:84px;margin-bottom:14px}
+.check circle{fill:none;stroke:var(--orange);stroke-width:4;stroke-dasharray:226;stroke-dashoffset:226;animation:draw .9s .1s var(--ease) forwards}
+.check path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .6s .8s var(--ease) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.summary{display:grid;gap:10px;padding:20px;border-radius:18px;border:1px solid var(--line);background:rgba(18,4,2,.65);font-size:.92rem}
+.row{display:flex;justify-content:space-between;gap:16px;padding-bottom:10px;border-bottom:1px solid rgba(205,116,87,.15);animation:pop .5s var(--ease) both;animation-delay:calc(var(--i)*80ms + 900ms)}
+.row:last-child{border:0;padding:0}
+.row span:first-child{color:var(--clay);font-weight:700;flex-shrink:0}
+.row strong{text-align:right;word-break:break-word}
+#confetti{position:fixed;inset:0;z-index:5;pointer-events:none}
+
+@media(max-width:620px){
+  .wizard{padding:24px 18px}.node small{display:none}.node{min-width:0}.dot{width:34px;height:34px}
+  .carousel{gap:6px}.nav-arrow{width:38px;height:38px}
+  .l0 .s-grid,.l3 .s-grid{grid-template-columns:repeat(2,1fr)}
+  .hint{display:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<canvas id="spark"></canvas>
+<canvas id="confetti"></canvas>
+
+<main class="wizard" id="wizard">
+  <div class="stepper" id="stepper"></div>
+
+  <section class="step active fwd" id="step-1">
+    <h1 class="stag" style="--i:0">Welcome! Let’s set up your store</h1>
+    <p class="subtitle stag" style="--i:1">Enter your name and WhatsApp number to begin.</p>
+    <div class="form-group stag" style="--i:2">
+      <label for="customerName">Customer name</label>
+      <input type="text" id="customerName" placeholder="e.g., Arjun Kumar" autocomplete="name" autofocus />
+    </div>
+    <div class="form-group stag" style="--i:3">
+      <label for="whatsappNumber">WhatsApp number</label>
+      <div class="phone-row"><div class="cc">🇮🇳 +91</div><input type="tel" id="whatsappNumber" placeholder="98765 43210" maxlength="15" inputmode="numeric" /></div>
+    </div>
+    <div class="error" id="err-1" role="alert"></div>
+    <div class="actions"><span class="hint">Press <kbd>Enter</kbd> to continue</span><button class="btn btn-primary" onclick="validateStep1()">Continue →</button></div>
+  </section>
+
+  <section class="step" id="step-2">
+    <h1 class="stag" style="--i:0">Pick your category</h1>
+    <p class="subtitle stag" style="--i:1">Choose the one that best describes what you sell.</p>
+    <div class="cat-grid" id="categoryGrid"></div>
+    <div class="error" id="err-2" role="alert"></div>
+    <div class="actions"><button class="btn btn-secondary" onclick="goToStep(1)">← Back</button><span class="hint">Press <kbd>Enter</kbd> after picking</span><button class="btn btn-primary" onclick="validateStep2()">Continue →</button></div>
+  </section>
+
+  <section class="step" id="step-3">
+    <h1 class="stag" style="--i:0">Create &amp; link a new Gmail ID</h1>
+    <p class="subtitle stag" style="--i:1">Open the Gmail sign-up window, create your store email, then enter the details below.</p>
+    <div class="launcher stag" style="--i:2">
+      <div><strong>Need a fresh Gmail account?</strong><span>Opens Google sign-up in a side window.</span></div>
+      <button class="btn btn-primary" type="button" onclick="openGmailSignup()">Create a new Gmail ID ↗</button>
+    </div>
+    <div class="form-group stag" style="--i:3"><label for="gmailId">New Gmail ID</label><input type="email" id="gmailId" placeholder="yourstorename@gmail.com" autocomplete="off" /></div>
+    <div class="form-group stag" style="--i:4"><label for="gmailPass">Password</label>
+      <div class="field"><input type="password" id="gmailPass" placeholder="Enter your Gmail password" autocomplete="off" /><button type="button" class="toggle" onclick="togglePassword()">Show</button></div>
+    </div>
+    <div class="error" id="err-3" role="alert"></div>
+    <div class="actions"><button class="btn btn-secondary" onclick="goToStep(2)">← Back</button><span class="hint">Press <kbd>Enter</kbd> to continue</span><button class="btn btn-primary" onclick="validateStep3()">Continue →</button></div>
+  </section>
+
+  <section class="step" id="step-4">
+    <h1 class="stag" style="--i:0">Add your products</h1>
+    <p class="subtitle stag" style="--i:1">Type a name, then press <strong>+</strong> or <kbd>Enter</kbd>. Press <kbd>Enter</kbd> on an empty field when you’re done.</p>
+    <div class="form-group stag" style="--i:2"><label for="productInput">Product name</label>
+      <div class="prod-row"><input type="text" id="productInput" placeholder="e.g., Belgian Dark Truffle Box" /><button type="button" class="btn-plus" title="Add product" aria-label="Add product" onclick="addProduct()">+</button></div>
+    </div>
+    <div class="chips" id="productList"></div>
+    <div class="error" id="err-4" role="alert"></div>
+    <div class="actions"><button class="btn btn-secondary" onclick="goToStep(3)">← Back</button><button class="btn btn-primary" onclick="validateStep4()">Next: templates →</button></div>
+  </section>
+
+  <section class="step" id="step-5">
+    <h1 class="stag" style="--i:0">Choose your website template</h1>
+    <p class="subtitle stag" style="--i:1">Use the arrows or your <kbd>←</kbd> <kbd>→</kbd> keys to preview each layout with your products.</p>
+    <div class="carousel stag" style="--i:2">
+      <button type="button" class="nav-arrow" onclick="changeTemplate(-1)" aria-label="Previous template">←</button>
+      <div class="viewport">
+        <div class="browser"><i></i><i></i><i></i><div class="url" id="tplUrl"></div></div>
+        <div class="site" id="site"></div>
+      </div>
+      <button type="button" class="nav-arrow" onclick="changeTemplate(1)" aria-label="Next template">→</button>
+    </div>
+    <div class="dots" id="carouselDots"></div>
+    <div class="actions"><button class="btn btn-secondary" onclick="goToStep(4)">← Back</button><button class="btn btn-primary" id="finishBtn" onclick="finishSetup()">Select template &amp; finish ✓</button></div>
+  </section>
+
+  <section class="step" id="step-6">
+    <svg class="check" viewBox="0 0 84 84"><circle cx="42" cy="42" r="36"/><path d="M26 43l11 11 21-23"/></svg>
+    <div class="badge" id="syncStatusBadge">● Saved to Google Sheets</div>
+    <h1>Setup complete!</h1>
+    <p class="subtitle">Your details are recorded. Our team will set up your storefront shortly.</p>
+    <div class="summary" id="summaryBox"></div>
+    <div class="actions"><button class="btn btn-secondary" onclick="location.reload()">Start over</button></div>
+  </section>
+</main>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz6EpS1DeV-OO1QTjLpY0UJZ-dEkaE0zpioxPCuYRRj31HKn3t_6IqyyhNfnCkmkRvb/exec";
+
+const state = { leadId:"LEAD-"+Date.now(), currentStep:1, customerName:"", whatsappNumber:"", category:"", gmailId:"", gmailPassword:"", products:[], templateIndex:0 };
+
+const CATEGORIES = [
+  {name:"HOME APPLIANCES",icon:"🔌"},{name:"BEAUTY SALOON",icon:"💇‍♀️"},{name:"CHOCOLATES",icon:"🍫"},
+  {name:"CUSTOMISED GIFTS",icon:"🎁"},{name:"EYEWEAR",icon:"🕶️"},{name:"FOOTWEAR",icon:"👟"},
+  {name:"FURNITURE",icon:"🛋️"},{name:"KIDS COLLECTIONS",icon:"🧸"},{name:"LEATHER GOODS",icon:"👜"},
+  {name:"MENS COLLECTIONS",icon:"👔"},{name:"SAREE",icon:"🥻"}
+];
+const TEMPLATES = [
+  {name:"Terracotta Atelier",tagline:"Warm luxury showcase with instant WhatsApp checkout and a sticky catalog bar.",gradient:"linear-gradient(135deg,#811A0E,#C33D16)"},
+  {name:"Ember Minimal Grid",tagline:"Clean, high-contrast product cards built for fast mobile browsing.",gradient:"linear-gradient(135deg,#2b0b07,#AF2E0F)"},
+  {name:"Rust & Clay Editorial",tagline:"Story-driven lookbook with full-width hero banners and featured drops.",gradient:"linear-gradient(135deg,#AF2E0F,#DD5117)"},
+  {name:"Warm Clay Express",tagline:"One-page quick-order menu made for repeat WhatsApp buyers.",gradient:"linear-gradient(135deg,#811A0E,#CD7457)"}
+];
+const STEPS = [{i:"👤",t:"Contact"},{i:"🏷️",t:"Category"},{i:"✉️",t:"Gmail"},{i:"📦",t:"Products"},{i:"🎨",t:"Template"}];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- Google Sheets sync (unchanged behaviour) ---------- */
+async function syncToGoogleSheets(isComplete=false){
+  const payload = {...state, selectedTemplate:TEMPLATES[state.templateIndex].name, isComplete};
+  try{
+    await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+    return true;
+  }catch(e){console.error("Failed to sync to Google Sheets:",e);return false;}
+}
+
+/* ---------- stepper ---------- */
+function renderStepper(n){
+  $("stepper").innerHTML = STEPS.map((s,k)=>{
+    const c = k+1<n?"done":k+1===n?"active":"";
+    return `${k?`<div class="bar ${k<n-1?"fill":""}"><i></i></div>`:""}<div class="node ${c}"><div class="dot">${k+1<n?"✓":s.i}</div><small>${s.t}</small></div>`;
+  }).join("");
+}
+renderStepper(1);
+
+/* ---------- categories ---------- */
+CATEGORIES.forEach((cat,i)=>{
+  const el = document.createElement("div");
+  el.className="cat stag"; el.tabIndex=0; el.setAttribute("role","button"); el.dataset.category=cat.name;
+  el.style.setProperty("--i",i/2);
+  el.innerHTML=`<div class="ic">${cat.icon}</div><b>${cat.name}</b>`;
+  el.onclick=()=>selectCategory(cat.name);
+  el.onkeydown=e=>{if(e.key===" "){e.preventDefault();selectCategory(cat.name);}};
+  $("categoryGrid").appendChild(el);
+});
+function selectCategory(name){
+  state.category=name;
+  document.querySelectorAll(".cat").forEach(el=>el.classList.toggle("sel",el.dataset.category===name));
+  $("err-2").textContent="";
+}
+
+/* ---------- navigation ---------- */
+function goToStep(n){
+  const prev=state.currentStep, dir=n>=prev?"fwd":"back";
+  document.querySelectorAll(".step").forEach(s=>s.classList.remove("active","fwd","back"));
+  const el=$("step-"+n); el.classList.add("active",dir);
+  state.currentStep=n;
+  $("stepper").style.display = n<=5?"flex":"none";
+  if(n<=5) renderStepper(n);
+  if(n===1) $("customerName").focus();
+  if(n===3) $("gmailId").focus();
+  if(n===4) {$("productInput").focus();renderProducts();}
+  if(n===5) renderTemplate(true);
+  if(n===6) burst();
+  $("wizard").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function fail(errId,msg,focusId){
+  const e=$(errId); e.textContent=msg;
+  const w=$("wizard"); w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake");
+  if(focusId) $(focusId).focus();
+}
+
+function validateStep1(){
+  const name=$("customerName").value.trim();
+  const phone=$("whatsappNumber").value.replace(/\s+/g,"");
+  if(!name) return fail("err-1","Please enter your name.","customerName");
+  if(!/^\d{8,15}$/.test(phone)) return fail("err-1","Enter a valid WhatsApp number (8–15 digits).","whatsappNumber");
+  $("err-1").textContent="";
+  state.customerName=name; state.whatsappNumber="+91"+phone;
+  goToStep(2); syncToGoogleSheets(false);
+}
+function validateStep2(){
+  if(!state.category) return fail("err-2","Select one category to continue.");
+  $("err-2").textContent=""; goToStep(3); syncToGoogleSheets(false);
+}
+function openGmailSignup(){
+  const w=520,h=680,l=window.screenX+(window.outerWidth-w)/2,t=window.screenY+(window.outerHeight-h)/2;
+  window.open("https://accounts.google.com/signup","GmailSignupWindow",`width=${w},height=${h},left=${l},top=${t},resizable=yes,scrollbars=yes`);
+}
+function togglePassword(){
+  const p=$("gmailPass"),b=document.querySelector(".toggle"),show=p.type==="password";
+  p.type=show?"text":"password"; b.textContent=show?"Hide":"Show";
+}
+function validateStep3(){
+  const g=$("gmailId").value.trim(), p=$("gmailPass").value.trim();
+  if(!g||!g.includes("@")) return fail("err-3","Enter your newly created Gmail ID.","gmailId");
+  if(p.length<6) return fail("err-3","Enter the password (at least 6 characters).","gmailPass");
+  $("err-3").textContent=""; state.gmailId=g; state.gmailPassword=p;
+  goToStep(4); syncToGoogleSheets(false);
+}
+
+/* ---------- products ---------- */
+function addProduct(){
+  const input=$("productInput"), v=input.value.trim();
+  if(!v){fail("err-4","Type a product name before clicking +.","productInput");return;}
+  $("err-4").textContent=""; state.products.push(v); input.value=""; input.focus(); renderProducts(true);
+}
+function removeProduct(i){
+  const chip=$("productList").children[i];
+  if(chip){chip.classList.add("out");setTimeout(()=>{state.products.splice(i,1);renderProducts();},230);}
+}
+function renderProducts(onlyLast){
+  const list=$("productList");
+  if(!state.products.length){list.innerHTML='<span class="empty">Your products will appear here.</span>';return;}
+  list.innerHTML=state.products.map((p,i)=>`<div class="chip" style="${onlyLast&&i<state.products.length-1?"animation:none":""}"><span>${esc(p)}</span><button type="button" onclick="removeProduct(${i})" aria-label="Remove ${esc(p)}">×</button></div>`).join("");
+}
+function validateStep4(){
+  if($("productInput").value.trim()){addProduct();return;}
+  if(!state.products.length) return fail("err-4","Add at least one product before continuing.","productInput");
+  $("err-4").textContent=""; goToStep(5); syncToGoogleSheets(false);
+}
+
+/* ---------- templates ---------- */
+function changeTemplate(d){
+  state.templateIndex=(state.templateIndex+d+TEMPLATES.length)%TEMPLATES.length;
+  renderTemplate(true);
+}
+function renderTemplate(animate){
+  const t=TEMPLATES[state.templateIndex], idx=state.templateIndex;
+  const slug=(state.category||"store").toLowerCase().replace(/\s+/g,"-");
+  $("tplUrl").textContent=`https://${slug}.yourstore.in/theme-${idx+1}`;
+  const shown=state.products.slice(0,idx===2?3:6);
+  const icon=(CATEGORIES.find(c=>c.name===state.category)||{icon:"🛍️"}).icon;
+  const site=$("site");
+  site.className="site l"+idx;
+  site.style.background=t.gradient;
+  site.innerHTML=`
+    <div class="s-nav"><span>${icon} ${esc(state.customerName||"Your Store")}</span><span>WhatsApp order</span></div>
+    <div class="s-hero"><span class="tpl-badge">Template ${idx+1} of ${TEMPLATES.length} · ${esc(state.category)}</span><div class="tpl-title">${esc(t.name)}</div><div class="tpl-desc">${esc(t.tagline)}</div></div>
+    <div class="s-grid">${shown.map(p=>`<div class="p-card"><em>${icon}</em><span>${esc(p)}</span></div>`).join("")}</div>`;
+  if(animate){site.classList.add("swap");}
+  $("carouselDots").innerHTML=TEMPLATES.map((_,i)=>`<span class="${i===idx?"on":""}"></span>`).join("");
+}
+
+/* ---------- finish ---------- */
+async function finishSetup(){
+  const btn=$("finishBtn"); btn.disabled=true; btn.textContent="Saving to sheet…";
+  const synced=await syncToGoogleSheets(true);
+  const rows=[["Lead ID",state.leadId],["Customer name",state.customerName],["WhatsApp",state.whatsappNumber],["Category",state.category],["Gmail ID",state.gmailId],[`Products (${state.products.length})`,state.products.join(", ")],["Selected template",TEMPLATES[state.templateIndex].name]];
+  $("summaryBox").innerHTML=rows.map((r,i)=>`<div class="row" style="--i:${i}"><span>${r[0]}</span><strong>${esc(r[1])}</strong></div>`).join("");
+  const b=$("syncStatusBadge");
+  if(!synced){b.textContent="● Sync retry needed — check network";b.classList.add("warn");}
+  btn.disabled=false; btn.textContent="Select template & finish ✓";
+  goToStep(6);
+}
+
+/* ---------- keyboard ---------- */
+document.addEventListener("keydown",e=>{
+  if(e.key==="Enter"){
+    if(e.target.closest&&e.target.closest("button")) return;
+    e.preventDefault();
+    const s=state.currentStep, a=document.activeElement.id;
+    if(s===1) a==="customerName"?$("whatsappNumber").focus():validateStep1();
+    else if(s===2) validateStep2();
+    else if(s===3) a==="gmailId"?$("gmailPass").focus():validateStep3();
+    else if(s===4) $("productInput").value.trim()?addProduct():validateStep4();
+    else if(s===5) finishSetup();
+  }
+  if(state.currentStep===5){
+    if(e.key==="ArrowRight") changeTemplate(1);
+    if(e.key==="ArrowLeft") changeTemplate(-1);
+  }
+});
+
+/* ---------- button ripple ---------- */
+document.addEventListener("pointerdown",e=>{
+  const b=e.target.closest(".btn"); if(!b) return;
+  const r=b.getBoundingClientRect(), d=Math.max(r.width,r.height)/3, s=document.createElement("span");
+  s.className="ripple"; s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;
+  b.appendChild(s); setTimeout(()=>s.remove(),620);
+});
+
+/* ---------- floating embers ---------- */
+(function(){
+  const c=$("spark"),x=c.getContext("2d");let W,H,P=[];
+  const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight};rs();addEventListener("resize",rs);
+  for(let i=0;i<38;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+.6,v:Math.random()*.4+.15,o:Math.random()*.5+.2,p:Math.random()*6});
+  (function f(t){
+    x.clearRect(0,0,W,H);
+    P.forEach(p=>{p.y-=p.v;p.x+=Math.sin(t/1800+p.p)*.3;if(p.y<-10){p.y=H+10;p.x=Math.random()*W}
+      x.beginPath();x.fillStyle=`rgba(221,110,60,${p.o})`;x.shadowColor="#DD5117";x.shadowBlur=8;x.arc(p.x,p.y,p.r,0,7);x.fill();});
+    requestAnimationFrame(f);
+  })(0);
+})();
+
+/* ---------- confetti on completion ---------- */
+function burst(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const c=$("confetti"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+  const cols=["#DD5117","#C33D16","#CD7457","#fff6f3","#AF2E0F","#f7b267"];
+  const P=Array.from({length:140},()=>({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*16,vy:Math.random()*-14-3,w:Math.random()*8+4,h:Math.random()*5+3,a:Math.random()*6,va:(Math.random()-.5)*.4,c:cols[Math.random()*cols.length|0]}));
+  let n=0;(function f(){
+    x.clearRect(0,0,c.width,c.height);
+    P.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore();});
+    if(++n<220) requestAnimationFrame(f); else x.clearRect(0,0,c.width,c.height);
+  })();
+}
+</script>
+</body>
+</html>
