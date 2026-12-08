@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#050507">
+<title>CHOCO·AI — The Cacao Prism</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050507;
+  --surface:#100e14;
+  --plum:#2d1528;
+  --gold:#D4AF37;
+  --gold-hi:#F9E7A8;
+  --gold-dim:rgba(212,175,55,.26);
+  --line:rgba(212,175,55,.22);
+  --champ:#F6F0E6;
+  --muted:#9A92A0;
+  --mint:#46E69E;
+  --disp:'Cinzel',Georgia,serif;
+  --sans:'Plus Jakarta Sans',system-ui,sans-serif;
+  --st:env(safe-area-inset-top,0px);
+  --sb:env(safe-area-inset-bottom,0px);
+  --cube:min(68vw,270px);
+  --half:calc(var(--cube) / 2);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--champ);font:400 14px/1.45 var(--sans);user-select:none;-webkit-user-select:none}
+button,input{font-family:inherit}
+:focus-visible{outline:1.5px solid var(--gold);outline-offset:2px}
+
+/* ---------- THE CACAO PRISM (Octagonal Aperture Stage) ---------- */
+#prismStage{
+  position:fixed;inset:0;z-index:2000;background:var(--bg);
+  display:flex;flex-direction:column;overflow:hidden;
+  clip-path:polygon(50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%,50% 50%);
+  transition:clip-path .72s cubic-bezier(.77,0,.18,1);
+}
+#prismStage.open{
+  clip-path:polygon(0% 0%,50% 0%,100% 0%,100% 50%,100% 100%,50% 100%,0% 100%,0% 50%);
+}
+
+/* Drifting Gold & Plum Aurora Backdrop */
+.aurora{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.orb{
+  position:absolute;border-radius:50%;filter:blur(70px);opacity:.38;
+  animation:driftOrb 12s ease-in-out infinite alternate;
+}
+.orb.o1{width:340px;height:340px;top:-60px;left:-60px;background:var(--plum)}
+.orb.o2{width:280px;height:280px;bottom:-40px;right:-40px;background:rgba(212,175,55,.32);animation-delay:-5s}
+@keyframes driftOrb{100%{transform:translate(40px,30px) scale(1.15)}}
+
+/* Header */
+.pr-head{position:relative;z-index:20;padding:calc(12px + var(--st)) 16px 8px}
+.pr-row{display:flex;align-items:center;gap:8px;max-width:1040px;margin:0 auto}
+.pr-brand{font:600 18px/1 var(--disp);letter-spacing:.18em;color:var(--gold)}
+.pr-sp{flex:1}
+.pr-search{
+  width:0;opacity:0;height:36px;padding:0;border:0;border-bottom:1px solid var(--gold);
+  background:transparent;color:var(--champ);font-size:13px;outline:0;
+  transition:width .35s ease,opacity .25s ease;
+}
+.pr-search.show{width:min(38vw,190px);opacity:1;padding:0 6px}
+.pr-ico{
+  width:38px;height:38px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(16,14,20,.8);color:var(--champ);display:grid;place-items:center;
+  cursor:pointer;position:relative;transition:border-color .2s,color .2s;
+}
+.pr-ico:hover,.pr-ico.active{border-color:var(--gold);color:var(--gold)}
+.pr-ico svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6}
+.pr-badge{
+  position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 4px;
+  border-radius:999px;background:var(--gold);color:#050507;
+  font:700 10px/19px var(--sans);text-align:center;display:none;
+}
+.pr-badge.show{display:block;animation:popB .35s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popB{0%{transform:scale(.4)}100%{transform:scale(1)}}
+
+/* Category Tabs */
+.pr-cats{
+  display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;
+  max-width:1040px;margin:10px auto 0;padding-bottom:2px;
+}
+.pr-cats::-webkit-scrollbar{display:none}
+.c-tab{
+  flex:none;height:30px;padding:0 14px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(16,14,20,.65);color:var(--muted);
+  font:600 11px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;
+  cursor:pointer;transition:all .22s;
+}
+.c-tab.active{background:var(--gold);border-color:var(--gold);color:#050507}
+
+/* ===== MODE 1: 3D ROTATING CUBE SHOWCASE ===== */
+#cubeView{
+  position:relative;z-index:10;flex:1;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  touch-action:pan-y;padding:8px 16px calc(16px + var(--sb));
+}
+#cubeView.hidden{display:none}
+
+.cube-scene{
+  width:var(--cube);height:var(--cube);perspective:1000px;
+  position:relative;cursor:grab;
+}
+.cube-scene:active{cursor:grabbing}
+
+.cube{
+  width:100%;height:100%;position:relative;
+  transform-style:preserve-3d;
+  transition:transform .68s cubic-bezier(.22,1,.36,1);
+}
+.face{
+  position:absolute;inset:0;border-radius:20px;overflow:hidden;
+  background:var(--surface);border:1.5px solid var(--gold);
+  box-shadow:inset 0 0 28px rgba(0,0,0,.65);
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+}
+.face img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.face::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,transparent 65%,rgba(5,5,7,.75));
+}
+.f-0{transform:rotateY(0deg) translateZ(var(--half))}
+.f-1{transform:rotateY(90deg) translateZ(var(--half))}
+.f-2{transform:rotateY(180deg) translateZ(var(--half))}
+.f-3{transform:rotateY(-90deg) translateZ(var(--half))}
+
+/* Dynamic Pedestal Shadow under Cube */
+.cube-shadow{
+  width:calc(var(--cube) * .85);height:22px;margin-top:22px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(212,175,55,.28),transparent 70%);
+  filter:blur(6px);transition:transform .4s ease;
+}
+
+/* Spec Bar below Cube */
+.spec-bar{
+  width:min(92vw,420px);margin-top:10px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+.s-cat{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+#sName{margin:0;font:600 clamp(20px,5.2vw,28px)/1.12 var(--disp);color:var(--champ);text-transform:capitalize}
+.wt-row{display:flex;gap:6px;margin-top:4px}
+.wt-b{
+  height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(16,14,20,.75);color:var(--muted);font:600 11px/1 var(--sans);cursor:pointer;
+}
+.wt-b.active{background:var(--gold);border-color:var(--gold);color:#050507}
+
+.s-acts{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
+.rot-btn{
+  width:42px;height:42px;border-radius:50%;border:1px solid var(--line);
+  background:var(--surface);color:var(--gold);font-size:18px;display:grid;place-items:center;cursor:pointer;
+}
+.rot-btn:active{transform:scale(.9)}
+.s-btn{
+  height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--gold);
+  background:transparent;color:var(--champ);font:600 11px/1 var(--sans);
+  letter-spacing:.12em;text-transform:uppercase;cursor:pointer;
+}
+.s-btn.gold{background:linear-gradient(135deg,var(--gold-hi),var(--gold));border-color:transparent;color:#050507}
+.s-btn:active{transform:scale(.95)}
+.swipe-tip{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+
+/* ===== MODE 2: VAULT GRID VIEW ===== */
+#gridView{
+  position:relative;z-index:10;flex:1;overflow-y:auto;padding:14px 16px calc(24px + var(--sb));
+  display:none;-webkit-overflow-scrolling:touch;
+}
+#gridView.show{display:block}
+.v-grid{
+  max-width:1040px;margin:0 auto;
+  display:grid;grid-template-columns:repeat(2,1fr);gap:12px;
+}
+@media(min-width:680px){.v-grid{grid-template-columns:repeat(3,1fr);gap:16px}}
+@media(min-width:980px){.v-grid{grid-template-columns:repeat(4,1fr)}}
+.g-card{
+  background:rgba(16,14,20,.85);border:1px solid var(--line);border-radius:18px;
+  overflow:hidden;display:flex;flex-direction:column;cursor:pointer;
+  transition:border-color .22s,transform .22s;
+}
+.g-card:hover{border-color:var(--gold);transform:translateY(-3px)}
+.g-img{position:relative;aspect-ratio:1/1;background:#0a090d;overflow:hidden}
+.g-img img{width:100%;height:100%;object-fit:cover;display:block}
+.g-add{
+  position:absolute;bottom:8px;right:8px;width:34px;height:34px;border-radius:50%;
+  border:1px solid var(--gold);background:rgba(5,5,7,.86);color:var(--gold);
+  font-size:18px;display:grid;place-items:center;cursor:pointer;
+}
+.g-info{padding:10px 12px 12px}
+.g-cat{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
+.g-name{font:600 13.5px/1.25 var(--sans);text-transform:capitalize;color:var(--champ)}
+
+/* Toast */
+#toast{
+  position:fixed;top:calc(64px + var(--st));left:50%;transform:translate(-50%,-16px);
+  z-index:3500;padding:8px 16px;border-radius:999px;background:var(--gold);color:#050507;
+  font:700 11px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;
+  opacity:0;pointer-events:none;transition:all .3s ease;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- BOX DRAWER ---------- */
+#boxDrawer{
+  position:fixed;inset:0;z-index:3200;background:rgba(4,4,6,.84);backdrop-filter:blur(10px);
+  display:none;align-items:flex-end;justify-content:center;padding:10px;
+}
+#boxDrawer.open{display:flex}
+.b-sheet{
+  width:100%;max-width:480px;max-height:80vh;background:var(--surface);
+  border:1px solid var(--gold);border-radius:24px;overflow:hidden;
+  display:flex;flex-direction:column;animation:upIn .32s cubic-bezier(.22,1,.36,1);
+}
+@keyframes upIn{from{transform:translateY(32px);opacity:0}to{transform:none;opacity:1}}
+.b-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.b-head h3{margin:0;font:600 17px/1 var(--disp);letter-spacing:.12em;color:var(--gold)}
+.b-list{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+.b-row{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.b-row img{width:46px;height:46px;border-radius:10px;object-fit:cover;flex:none}
+.b-info{flex:1;min-width:0}
+.b-info strong{display:block;font-size:13.5px;text-transform:capitalize;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b-info span{font-size:11px;color:var(--gold)}
+.b-qty{display:inline-flex;align-items:center;gap:6px}
+.b-qty button{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--champ);cursor:pointer}
+.b-foot{padding:14px 16px calc(14px + var(--sb));border-top:1px solid var(--line);display:flex;gap:10px}
+</style>
+</head>
+<body>
+
+<!-- THE CACAO PRISM -->
+<section id="prismStage">
+  <div class="aurora"><div class="orb o1"></div><div class="orb o2"></div></div>
+
+  <header class="pr-head">
+    <div class="pr-row">
+      <div class="pr-brand">CHOCO·AI</div>
+      <div class="pr-sp"></div>
+      <input type="search" id="sInp" class="pr-search" placeholder="Search…" autocomplete="off" aria-label="Search chocolates">
+      <button class="pr-ico" id="sBtn" aria-label="Search">
+        <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.8"/><path d="M10.8 10.8L14.5 14.5"/></svg>
+      </button>
+      <button class="pr-ico" id="modeBtn" aria-label="Switch Cube / Grid" title="Switch 3D Cube / Grid">
+        <svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg>
+      </button>
+      <button class="pr-ico" id="openBoxBtn" aria-label="Tasting Box">
+        <svg viewBox="0 0 16 16"><path d="M2.5 5.5h11l-1 8h-9l-1-8z"/><path d="M5.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5"/></svg>
+        <span class="pr-badge" id="prBadge">0</span>
+      </button>
+    </div>
+    <nav class="pr-cats" id="tabs" aria-label="Collections"></nav>
+  </header>
+
+  <!-- Mode 1: 3D Rotating Cube Showcase -->
+  <main id="cubeView">
+    <div class="cube-scene" id="cubeScene">
+      <div class="cube" id="cube">
+        <div class="face f-0"><img id="img0" alt=""></div>
+        <div class="face f-1"><img id="img1" alt=""></div>
+        <div class="face f-2"><img id="img2" alt=""></div>
+        <div class="face f-3"><img id="img3" alt=""></div>
+      </div>
+    </div>
+    <div class="cube-shadow"></div>
+
+    <div class="spec-bar">
+      <div class="s-cat" id="sCat">Loading Prism…</div>
+      <h2 id="sName">Choco·AI</h2>
+      <div class="wt-row" id="wtRow">
+        <button class="wt-b active" data-wt="250g">250g</button>
+        <button class="wt-b" data-wt="500g">500g</button>
+        <button class="wt-b" data-wt="1kg">1kg</button>
+      </div>
+      <div class="s-acts">
+        <button class="rot-btn" id="prevBtn" aria-label="Rotate left">‹</button>
+        <button class="s-btn gold" id="addBtn">+ Add to Box</button>
+        <button class="s-btn" id="orderBtn">WhatsApp</button>
+        <button class="rot-btn" id="nextBtn" aria-label="Rotate right">›</button>
+      </div>
+      <div class="swipe-tip">Swipe cube to rotate 3D prism</div>
+    </div>
+  </main>
+
+  <!-- Mode 2: Vault Grid -->
+  <main id="gridView">
+    <div class="v-grid" id="vaultGrid"></div>
+  </main>
+</section>
+
+<div id="toast">Added to Box ✓</div>
+
+<!-- Tasting Box Drawer -->
+<div id="boxDrawer" aria-hidden="true">
+  <div class="b-sheet" role="dialog" aria-modal="true" aria-label="Tasting Box">
+    <div class="b-head">
+      <h3>TASTING BOX</h3>
+      <button class="pr-ico" id="closeBoxBtn" aria-label="Close">✕</button>
+    </div>
+    <div class="b-list" id="bList"></div>
+    <div class="b-foot">
+      <a class="s-btn" id="callBtn" href="tel:+917019743880" style="flex:1;display:grid;place-items:center;text-decoration:none">Call</a>
+      <button class="s-btn" id="clearBoxBtn" style="flex:1">Clear</button>
+      <button class="s-btn gold" id="sendBoxBtn" style="flex:2">Order Box</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Client-side inspect protection */
+document.addEventListener("contextmenu", e => e.preventDefault());
+document.addEventListener("keydown", e => {
+  if (e.key === "F12" || (e.ctrlKey && e.shiftKey && ["I","J","C"].includes(e.key.toUpperCase())) || (e.ctrlKey && e.key.toUpperCase() === "U")) e.preventDefault();
+});
+
+/* ===== CONFIGURATION ===== */
+const API_KEY = "AIzaSyDCT3dem5j0k83at1IUI-Qz03ibFP1shQE";
+const WHATSAPP_NUMBER = "917019743880";
+const STORE_PHONE = "+917019743880";
+const CATALOG_FOLDERS = {
+  "gift-souvenir": "1FVsUWaW0JHmM6hW5YQwS2g-efzv1OzUH",
+  "classic-homemade": "1D0CC50JLqMFF3K1GqxO1566hfTqILHYJ",
+  "flavoured-gourmet": "1VD_-biePwzVF7VS6_cAWMxwH2-R6Qzhp",
+  "nuts-dry-fruit": "1LGQJyx59AI2RA1KYQZhhy---HAjsZdNt",
+  "premium-luxury": "1-b6zeuiYMLCJI74v4Edq1ScHd5qPBIWG"
+};
+const CATEGORY_LABELS = {
+  "gift-souvenir": "Chocolate Gift & Souvenir Collection",
+  "classic-homemade": "Classic Homemade Chocolates",
+  "flavoured-gourmet": "Flavoured & Gourmet Chocolates",
+  "nuts-dry-fruit": "Nuts & Dry Fruit Chocolates",
+  "premium-luxury": "Premium & Luxury Chocolates"
+};
+const TAB_NAMES = {
+  "all": "All",
+  "gift-souvenir": "Gifts",
+  "classic-homemade": "Classic",
+  "flavoured-gourmet": "Flavoured",
+  "nuts-dry-fruit": "Nuts",
+  "premium-luxury": "Premium"
+};
+
+let CATALOG_ITEMS = [], LOADED = false;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function cleanName(raw) {
+  const base = raw.replace(/\.[^/.]+$/, "").replace(/[-_]+/g, " ").trim();
+  return base.replace(/\s*\d{9,}\s*$/, "").replace(/^\d{9,}\s*/, "").trim() || base;
+}
+
+async function fetchDriveCatalog() {
+  const items = [];
+  await Promise.all(Object.entries(CATALOG_FOLDERS).map(async ([slug, folderId]) => {
+    try {
+      const q = encodeURIComponent(`'${folderId}' in parents and mimeType contains 'image/' and trashed=false`);
+      const data = await (await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&pageSize=30&key=${API_KEY}`)).json();
+      (data.files || []).forEach(f => items.push({
+        id: f.id,
+        name: cleanName(f.name),
+        category: slug,
+        categoryLabel: CATEGORY_LABELS[slug] || slug,
+        thumb: `https://drive.google.com/thumbnail?id=${f.id}&sz=w500`,
+        img: `https://drive.google.com/thumbnail?id=${f.id}&sz=w1000`
+      }));
+    } catch (err) { console.error("Error loading category:", slug, err); }
+  }));
+  CATALOG_ITEMS = items;
+  LOADED = true;
+  return items;
+}
+
+window.addEventListener("load", async () => {
+  const $ = s => document.querySelector(s);
+  const prismStage = $("#prismStage"), cubeView = $("#cubeView"), gridView = $("#gridView");
+  const cube = $("#cube"), cubeScene = $("#cubeScene"), vaultGrid = $("#vaultGrid");
+  const tabsEl = $("#tabs"), sInp = $("#sInp"), toast = $("#toast");
+  const boxDrawer = $("#boxDrawer"), prBadge = $("#prBadge");
+  const faceImgs = [$("#img0"), $("#img1"), $("#img2"), $("#img3")];
+
+  let activeTab = "all", searchTerm = "", viewMode = "cube", filtered = [];
+  let stepCount = 0, selWeight = "250g", toastTimer = 0;
+  const box = new Map(); // id_wt -> { item, weight, qty }
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 1500);
+  }
+
+  const wa = msg => window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+  const sendSingle = (it, wt) => wa(`Hello, I would like to order:\n• ${it.name} — ${wt} (${it.categoryLabel})\nPhoto: https://drive.google.com/file/d/${it.id}/view`);
+  const sendBox = () => {
+    if (!box.size) return;
+    const lines = [...box.values()].map((e, i) => `${i + 1}. ${e.item.name} — ${e.weight} × ${e.qty} (${e.item.categoryLabel})\n   https://drive.google.com/file/d/${e.item.id}/view`);
+    wa(`Hello, here is my Choco·AI Tasting Box:\n\n${lines.join("\n")}\n\nPlease confirm availability and total price.`);
+  };
+
+  function addToBox(it, wt) {
+    if (!it) return;
+    const key = `${it.id}_${wt}`;
+    const ex = box.get(key);
+    box.set(key, { item: it, weight: wt, qty: ex ? ex.qty + 1 : 1 });
+    syncBox();
+    showToast(`Added ${it.name} (${wt}) ✓`);
+    if (navigator.vibrate) navigator.vibrate(14);
+  }
+
+  function syncBox() {
+    const entries = [...box.entries()];
+    const total = entries.reduce((sum, [, e]) => sum + e.qty, 0);
+    prBadge.textContent = String(total);
+    prBadge.classList.remove("show");
+    if (total > 0) { void prBadge.offsetWidth; prBadge.classList.add("show"); }
+
+    const listEl = $("#bList");
+    if (!entries.length) {
+      listEl.innerHTML = `<div style="text-align:center;padding:34px 16px;color:var(--muted)">Your Tasting Box is empty.</div>`;
+    } else {
+      listEl.innerHTML = entries.map(([key, e]) => `
+        <div class="b-row">
+          <img src="${e.item.thumb}" alt="" referrerpolicy="no-referrer">
+          <div class="b-info"><strong>${esc(e.item.name)}</strong><span>${e.weight} · ${esc(TAB_NAMES[e.item.category] || e.item.category)}</span></div>
+          <div class="b-qty">
+            <button data-dec="${key}" aria-label="Decrease">−</button>
+            <span>${e.qty}</span>
+            <button data-inc="${key}" aria-label="Increase">+</button>
+          </div>
+        </div>`).join("");
+    }
+  }
+
+  /* ===== 3D CUBE + VAULT GRID ENGINE ===== */
+  const mod = (n, m) => ((n % m) + m) % m;
+
+  function updateCubeFaces() {
+    if (!filtered.length) return;
+    const curIdx = mod(stepCount, filtered.length);
+    const activeFace = mod(stepCount, 4);
+    const prevFace = mod(stepCount - 1, 4);
+    const nextFace = mod(stepCount + 1, 4);
+
+    const curItem = filtered[curIdx];
+    const prevItem = filtered[mod(curIdx - 1, filtered.length)];
+    const nextItem = filtered[mod(curIdx + 1, filtered.length)];
+
+    faceImgs[activeFace].src = curItem.img;
+    faceImgs[activeFace].alt = curItem.name;
+    faceImgs[prevFace].src = prevItem.thumb;
+    faceImgs[nextFace].src = nextItem.thumb;
+
+    cube.style.transform = `rotateY(${-stepCount * 90}deg)`;
+    $("#sCat").textContent = `${String(curIdx + 1).padStart(2, "0")} / ${String(filtered.length).padStart(2, "0")} · ${curItem.categoryLabel}`;
+    $("#sName").textContent = curItem.name;
+  }
+
+  function rebuildCatalog() {
+    const q = searchTerm.toLowerCase();
+    filtered = CATALOG_ITEMS.filter(i =>
+      (activeTab === "all" || i.category === activeTab) &&
+      (!q || i.name.toLowerCase().includes(q) || i.categoryLabel.toLowerCase().includes(q))
+    );
+    stepCount = 0;
+
+    if (!LOADED) {
+      $("#sCat").textContent = "Unlocking Prism…";
+      $("#sName").textContent = "Choco·AI";
+      vaultGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:42px;color:var(--muted)">Loading chocolates…</div>`;
+      return;
+    }
+    if (!filtered.length) {
+      $("#sCat").textContent = "No Results";
+      $("#sName").textContent = "Try another filter";
+      faceImgs.forEach(im => im.removeAttribute("src"));
+      vaultGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:42px;color:var(--muted)">No matching chocolates.</div>`;
+      return;
+    }
+
+    updateCubeFaces();
+
+    vaultGrid.innerHTML = filtered.map((it, idx) => `
+      <article class="g-card" data-jump="${idx}">
+        <div class="g-img">
+          <img src="${it.thumb}" alt="${esc(it.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+          <button class="g-add" data-qadd="${it.id}" aria-label="Quick add">+</button>
+        </div>
+        <div class="g-info">
+          <div class="g-cat">${esc(TAB_NAMES[it.category] || it.category)}</div>
+          <div class="g-name">${esc(it.name)}</div>
+        </div>
+      </article>`).join("");
+  }
+
+  function rotateCube(dir) {
+    if (!filtered.length) return;
+    stepCount += dir;
+    updateCubeFaces();
+  }
+
+  /* Swipe Cube */
+  let sx = 0, dx = 0, down = false;
+  cubeScene.addEventListener("pointerdown", e => { down = true; sx = e.clientX; dx = 0; });
+  window.addEventListener("pointermove", e => { if (down) dx = e.clientX - sx; });
+  window.addEventListener("pointerup", () => {
+    if (!down) return;
+    down = false;
+    if (Math.abs(dx) > 36) rotateCube(dx < 0 ? 1 : -1);
+  });
+
+  $("#prevBtn").addEventListener("click", () => rotateCube(-1));
+  $("#nextBtn").addEventListener("click", () => rotateCube(1));
+  $("#wtRow").addEventListener("click", e => {
+    const b = e.target.closest("[data-wt]");
+    if (!b) return;
+    selWeight = b.dataset.wt;
+    $("#wtRow").querySelectorAll(".wt-b").forEach(x => x.classList.toggle("active", x === b));
+  });
+  $("#addBtn").addEventListener("click", () => {
+    if (!filtered.length) return;
+    addToBox(filtered[mod(stepCount, filtered.length)], selWeight);
+  });
+  $("#orderBtn").addEventListener("click", () => {
+    if (!filtered.length) return;
+    sendSingle(filtered[mod(stepCount, filtered.length)], selWeight);
+  });
+
+  /* Grid Interactions */
+  vaultGrid.addEventListener("click", e => {
+    const addBtn = e.target.closest("[data-qadd]");
+    if (addBtn) {
+      e.stopPropagation();
+      const it = CATALOG_ITEMS.find(i => i.id === addBtn.dataset.qadd);
+      if (it) addToBox(it, selWeight);
+      return;
+    }
+    const card = e.target.closest("[data-jump]");
+    if (card) {
+      stepCount = Number(card.dataset.jump);
+      updateCubeFaces();
+      viewMode = "cube";
+      cubeView.classList.remove("hidden");
+      gridView.classList.remove("show");
+      $("#modeBtn").classList.remove("active");
+    }
+  });
+
+  /* Toggle Cube / Grid */
+  $("#modeBtn").addEventListener("click", () => {
+    viewMode = viewMode === "cube" ? "grid" : "cube";
+    cubeView.classList.toggle("hidden", viewMode === "grid");
+    gridView.classList.toggle("show", viewMode === "grid");
+    $("#modeBtn").classList.toggle("active", viewMode === "grid");
+  });
+
+  /* Box Drawer */
+  $("#openBoxBtn").addEventListener("click", () => { boxDrawer.classList.add("open"); boxDrawer.setAttribute("aria-hidden", "false"); });
+  $("#closeBoxBtn").addEventListener("click", () => { boxDrawer.classList.remove("open"); boxDrawer.setAttribute("aria-hidden", "true"); });
+  boxDrawer.addEventListener("click", e => { if (e.target === boxDrawer) { boxDrawer.classList.remove("open"); boxDrawer.setAttribute("aria-hidden", "true"); } });
+  $("#bList").addEventListener("click", e => {
+    const inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]");
+    if (inc) { const entry = box.get(inc.dataset.inc); if (entry) { entry.qty++; syncBox(); } }
+    if (dec) {
+      const key = dec.dataset.dec, entry = box.get(key);
+      if (entry) { entry.qty > 1 ? entry.qty-- : box.delete(key); syncBox(); }
+    }
+  });
+  $("#clearBoxBtn").addEventListener("click", () => { box.clear(); syncBox(); boxDrawer.classList.remove("open"); });
+  $("#sendBoxBtn").addEventListener("click", sendBox);
+  $("#callBtn").setAttribute("href", "tel:" + STORE_PHONE);
+
+  /* Tabs & Search */
+  tabsEl.innerHTML = Object.keys(TAB_NAMES).map(k => `<button class="c-tab${k === "all" ? " active" : ""}" data-t="${k}">${TAB_NAMES[k]}</button>`).join("");
+  tabsEl.addEventListener("click", e => {
+    const b = e.target.closest(".c-tab");
+    if (!b || b.dataset.t === activeTab) return;
+    activeTab = b.dataset.t;
+    tabsEl.querySelectorAll(".c-tab").forEach(x => x.classList.toggle("active", x === b));
+    rebuildCatalog();
+  });
+  $("#sBtn").addEventListener("click", () => {
+    const on = sInp.classList.toggle("show");
+    if (on) sInp.focus();
+    else if (searchTerm) { sInp.value = ""; searchTerm = ""; rebuildCatalog(); }
+  });
+  let sTimer = 0;
+  sInp.addEventListener("input", e => {
+    clearTimeout(sTimer);
+    sTimer = setTimeout(() => { searchTerm = e.target.value.trim(); rebuildCatalog(); }, 200);
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && boxDrawer.classList.contains("open")) {
+      boxDrawer.classList.remove("open");
+    } else if (viewMode === "cube" && !boxDrawer.classList.contains("open")) {
+      if (e.key === "ArrowLeft") rotateCube(-1);
+      if (e.key === "ArrowRight") rotateCube(1);
+    }
+  });
+
+  /* ===== INITIALIZE CATALOG ===== */
+  rebuildCatalog();
+  syncBox();
+  requestAnimationFrame(() => prismStage.classList.add("open"));
+  await fetchDriveCatalog();
+  rebuildCatalog();
+});
+</script>
+</body>
+</html>
